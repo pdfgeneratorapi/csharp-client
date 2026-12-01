@@ -2,9 +2,9 @@
 /*
  * PDF Generator API
  *
- * # Introduction [PDF Generator API](https://pdfgeneratorapi.com) allows you easily generate transactional PDF documents and reduce the development and support costs by enabling your users to create and manage their document templates using a browser-based drag-and-drop document editor.  The PDF Generator API features a web API architecture, allowing you to code in the language of your choice. This API supports the JSON media type, and uses UTF-8 character encoding.  ## Base URL The base URL for all the API endpoints is `https://us1.pdfgeneratorapi.com/api/v4`  For example * `https://us1.pdfgeneratorapi.com/api/v4/templates` * `https://us1.pdfgeneratorapi.com/api/v4/workspaces` * `https://us1.pdfgeneratorapi.com/api/v4/templates/123123`  ## Editor PDF Generator API comes with a powerful drag & drop editor that allows to create any kind of document templates, from barcode labels to invoices, quotes and reports. You can find tutorials and videos from our [Support Portal](https://support.pdfgeneratorapi.com). * [Component specification](https://support.pdfgeneratorapi.com/en/category/components-1ffseaj/) * [Expression Language documentation](https://support.pdfgeneratorapi.com/en/category/expression-language-q203pa/) * [Frequently asked questions and answers](https://support.pdfgeneratorapi.com/en/category/qanda-1ov519d/)  ## Definitions  ### Organization Organization is a group of workspaces owned by your account.  ### Workspace Workspace contains templates. Each workspace has access to their own templates and organization default templates.  ### Master Workspace Master Workspace is the main/default workspace of your Organization. The Master Workspace identifier is the email you signed up with.  ### Default Template Default template is a template that is available for all workspaces by default. You can set the template access type under Page Setup. If template has \"Organization\" access then your users can use them from the \"New\" menu in the Editor.  ### Data Field Data Field is a placeholder for the specific data in your JSON data set. In this example JSON you can access the buyer name using Data Field `{paymentDetails::buyerName}`. The separator between depth levels is :: (two colons). When designing the template you don’t have to know every Data Field, our editor automatically extracts all the available fields from your data set and provides an easy way to insert them into the template. ``` {     \"documentNumber\": 1,     \"paymentDetails\": {         \"method\": \"Credit Card\",         \"buyerName\": \"John Smith\"     },     \"items\": [         {             \"id\": 1,             \"name\": \"Item one\"         }     ] } ```  ## Rate limiting Our API endpoints use IP-based rate limiting and allow you to make up to 2 requests per second and 60 requests per minute. If you make more requests, you will receive a response with HTTP code 429.  Response headers contain additional values:  | Header   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | X-RateLimit-Limit    | Maximum requests per minute                   | | X-RateLimit-Remaining    | The requests remaining in the current minute               | | Retry-After     | How many seconds you need to wait until you are allowed to make requests |  *  *  *  *  *  # Libraries and SDKs ## Postman Collection We have created a [Postman Collection](https://www.postman.com/pdfgeneratorapi/workspace/pdf-generator-api-public-workspace/overview) so you can easily test all the API endpoints without developing and code.   ## Client Libraries All our Client Libraries are auto-generated using [OpenAPI Generator](https://openapi-generator.tech/) which uses the OpenAPI v3 specification to automatically generate a client library in specific programming language.  * [PHP Client](https://github.com/pdfgeneratorapi/php-client) * [Java Client](https://github.com/pdfgeneratorapi/java-client) * [Ruby Client](https://github.com/pdfgeneratorapi/ruby-client) * [Python Client](https://github.com/pdfgeneratorapi/python-client) * [Javascript Client](https://github.com/pdfgeneratorapi/javascript-client)  We have validated the generated libraries, but let us know if you find any anomalies in the client code.  ## Model Context Protocol (MCP) Server Integrate document generation directly into your AI agents and LLM applications using our official Model Context Protocol (MCP) Server.  The MCP server provides a standardized interface that allows AI assistants (like Claude Desktop and other MCP-compatible clients) to securely interact with the PDF Generator API. With it, your AI applications can automatically fetch workspaces, retrieve templates, merge data, and generate PDF documents on the fly.  [Get PDF Generator API MCP Server](https://github.com/pdfgeneratorapi/mcp-server) *  *  *  *  *   # Authentication The PDF Generator API uses __JSON Web Tokens (JWT)__ to authenticate all API requests. These tokens offer a method to establish secure server-to-server authentication by transferring a compact JSON object with a signed payload of your account’s API Key and Secret. When authenticating to the PDF Generator API, a JWT should be generated uniquely by a __server-side application__ and included as a __Bearer Token__ in the header of each request.   <SecurityDefinitions />  ## Accessing your API Key and Secret You can find your __API Key__ and __API Secret__ from the __Account Settings__ page after you login to PDF Generator API [here](https://pdfgeneratorapi.com/login).  ## Creating a JWT JSON Web Tokens are composed of three sections: a header, a payload (containing a claim set), and a signature. The header and payload are JSON objects, which are serialized to UTF-8 bytes, then encoded using base64url encoding.  The JWT's header, payload, and signature are concatenated with periods (.). As a result, a JWT typically takes the following form: ``` {Base64url encoded header}.{Base64url encoded payload}.{Base64url encoded signature} ```  We recommend and support libraries provided on [jwt.io](https://jwt.io/). While other libraries can create JWT, these recommended libraries are the most robust.  ### Header Property `alg` defines which signing algorithm is being used. PDF Generator API users HS256. Property `typ` defines the type of token and it is always JWT. ``` {   \"alg\": \"HS256\",   \"typ\": \"JWT\" } ```  ### Payload The second part of the token is the payload, which contains the claims  or the pieces of information being passed about the user and any metadata required. It is mandatory to specify the following claims: * issuer (`iss`): Your API key * subject (`sub`): Workspace identifier * expiration time (`exp`): Timestamp (unix epoch time) until the token is valid. It is highly recommended to set the exp timestamp for a short period, i.e. a matter of seconds. This way, if a token is intercepted or shared, the token will only be valid for a short period of time.  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"exp\": 1586112639 } ```  ### Payload for Partners Our partners can send their unique identifier (provided by us) in JWT's partner_id claim. If the `partner_id` value is specified in the JWT, the organization making the request is automatically connected to the partner account. * Partner ID (`partner_id`): Unique identifier provide by PDF Generator API team  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"partner_id\": \"my-partner-identifier\",   \"exp\": 1586112639 } ```  ### Signature To create the signature part you have to take the encoded header, the encoded payload, a secret, the algorithm specified in the header, and sign that. The signature is used to verify the message wasn't changed along the way, and, in the case of tokens signed with a private key, it can also verify that the sender of the JWT is who it says it is. ``` HMACSHA256(     base64UrlEncode(header) + \".\" +     base64UrlEncode(payload),     API_SECRET) ```  ### Putting all together The output is three Base64-URL strings separated by dots. The following shows a JWT that has the previous header and payload encoded, and it is signed with a secret. ``` eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0.SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q  // Base64 encoded header: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 // Base64 encoded payload: eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0 // Signature: SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q ```  ## Temporary JWTs You can create a temporary token in [Account Settings](https://pdfgeneratorapi.com/account/organization) page after you login to PDF Generator API. The generated token uses your email address as the subject (`sub`) value and is valid for __15 minutes__. You can also use [jwt.io](https://jwt.io/) to generate test tokens for your API calls. These test tokens should never be used in production applications. *  *  *  *  *  # Error codes  | Code   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | 401    | Unauthorized                   | | 402    | Payment Required               | | 403    | Forbidden                      | | 404    | Not Found                      | | 422    | Unprocessable Entity           | | 429    | Too Many Requests              | | 500    | Internal Server Error          |  ## 401 Unauthorized | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Authentication failed: request expired                                  | | Authentication failed: workspace missing                                | | Authentication failed: key missing                                      | | Authentication failed: property 'iss' (issuer) missing in JWT           | | Authentication failed: property 'sub' (subject) missing in JWT          | | Authentication failed: property 'exp' (expiration time) missing in JWT  | | Authentication failed: incorrect signature                              |  ## 402 Payment Required | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Your account is suspended, please upgrade your account                  |  ## 403 Forbidden | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Your account has exceeded the monthly document generation limit.        | | Access not granted: You cannot delete master workspace via API          | | Access not granted: Template is not accessible by this organization     | | Your session has expired, please close and reopen the editor.           |  ## 404 Entity not found | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Entity not found                                                        | | Resource not found                                                      | | None of the templates is available for the workspace.                   |  ## 422 Unprocessable Entity | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Unable to parse JSON, please check formatting                           | | Required parameter missing                                              | | Required parameter missing: template definition not defined             | | Required parameter missing: template not defined                        |  ## 429 Too Many Requests | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | You can make up to 2 requests per second and 60 requests per minute.   |  *  *  *  *  * 
+ * # Introduction [PDF Generator API](https://pdfgeneratorapi.com) allows you easily generate transactional PDF documents and reduce the development and support costs by enabling your users to create and manage their document templates using a browser-based drag-and-drop document editor.  The PDF Generator API features a web API architecture, allowing you to code in the language of your choice. This API supports the JSON media type, and uses UTF-8 character encoding.  ## Base URL The base URL for all the API endpoints is `https://us1.pdfgeneratorapi.com/api/v4`  For example * `https://us1.pdfgeneratorapi.com/api/v4/templates` * `https://us1.pdfgeneratorapi.com/api/v4/workspaces` * `https://us1.pdfgeneratorapi.com/api/v4/templates/123123`  ## Editor PDF Generator API comes with a powerful drag & drop editor that allows to create any kind of document templates, from barcode labels to invoices, quotes and reports. You can find tutorials and videos from our [Support Portal](https://support.pdfgeneratorapi.com). * [Component specification](https://support.pdfgeneratorapi.com/en/category/components-1ffseaj/) * [Expression Language documentation](https://support.pdfgeneratorapi.com/en/category/expression-language-q203pa/) * [Frequently asked questions and answers](https://support.pdfgeneratorapi.com/en/category/qanda-1ov519d/)  ## Definitions  ### Organization Organization is a group of workspaces owned by your account.  ### Workspace Workspace contains templates. Each workspace has access to their own templates and organization default templates.  ### Master Workspace Master Workspace is the main/default workspace of your Organization. The Master Workspace identifier is the email you signed up with.  ### Default Template Default template is a template that is available for all workspaces by default. You can set the template access type under Page Setup. If template has \"Organization\" access then your users can use them from the \"New\" menu in the Editor.  ### Data Field Data Field is a placeholder for the specific data in your JSON data set. In this example JSON you can access the buyer name using Data Field `{paymentDetails::buyerName}`. The separator between depth levels is :: (two colons). When designing the template you don’t have to know every Data Field, our editor automatically extracts all the available fields from your data set and provides an easy way to insert them into the template. ``` {     \"documentNumber\": 1,     \"paymentDetails\": {         \"method\": \"Credit Card\",         \"buyerName\": \"John Smith\"     },     \"items\": [         {             \"id\": 1,             \"name\": \"Item one\"         }     ] } ```  ## Rate limiting Our API endpoints use IP-based rate limiting and allow you to make up to 2 requests per second and 60 requests per minute. If you make more requests, you will receive a response with HTTP code 429.  Response headers contain additional values:  | Header   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | X-RateLimit-Limit    | Maximum requests per minute                   | | X-RateLimit-Remaining    | The requests remaining in the current minute               | | Retry-After     | How many seconds you need to wait until you are allowed to make requests |  *  *  *  *  *  # Libraries and SDKs ## Postman Collection We have created a [Postman Collection](https://www.postman.com/pdfgeneratorapi/workspace/pdf-generator-api-public-workspace/overview) so you can easily test all the API endpoints without developing and code.   ## Client Libraries All our Client Libraries are auto-generated using [OpenAPI Generator](https://openapi-generator.tech/) which uses the OpenAPI v3 specification to automatically generate a client library in specific programming language.  * [PHP Client](https://github.com/pdfgeneratorapi/php-client) * [Java Client](https://github.com/pdfgeneratorapi/java-client) * [Ruby Client](https://github.com/pdfgeneratorapi/ruby-client) * [Python Client](https://github.com/pdfgeneratorapi/python-client) * [Javascript Client](https://github.com/pdfgeneratorapi/javascript-client)  We have validated the generated libraries, but let us know if you find any anomalies in the client code.  ## Model Context Protocol (MCP) Server Integrate document generation directly into your AI agents and LLM applications using our official Model Context Protocol (MCP) Server.  The MCP server provides a standardized interface that allows AI assistants (like Claude Desktop and other MCP-compatible clients) to securely interact with the PDF Generator API. With it, your AI applications can automatically fetch workspaces, retrieve templates, merge data, and generate PDF documents on the fly.  [Get PDF Generator API MCP Server](https://github.com/pdfgeneratorapi/mcp-server) *  *  *  *  *   # Authentication The PDF Generator API uses __JSON Web Tokens (JWT)__ to authenticate all API requests. These tokens offer a method to establish secure server-to-server authentication by transferring a compact JSON object with a signed payload of your account’s API Key and Secret. When authenticating to the PDF Generator API, a JWT should be generated uniquely by a __server-side application__ and included as a __Bearer Token__ in the header of each request.   <SecurityDefinitions />  ## Accessing your API Key and Secret You can find your __API Key__ and __API Secret__ from the __Account Settings__ page after you login to PDF Generator API [here](https://pdfgeneratorapi.com/login).  ## Creating a JWT JSON Web Tokens are composed of three sections: a header, a payload (containing a claim set), and a signature. The header and payload are JSON objects, which are serialized to UTF-8 bytes, then encoded using base64url encoding.  The JWT's header, payload, and signature are concatenated with periods (.). As a result, a JWT typically takes the following form: ``` {Base64url encoded header}.{Base64url encoded payload}.{Base64url encoded signature} ```  We recommend and support libraries provided on [jwt.io](https://jwt.io/). While other libraries can create JWT, these recommended libraries are the most robust.  ### Header Property `alg` defines which signing algorithm is being used. PDF Generator API users HS256. Property `typ` defines the type of token and it is always JWT. ``` {   \"alg\": \"HS256\",   \"typ\": \"JWT\" } ```  ### Payload The second part of the token is the payload, which contains the claims  or the pieces of information being passed about the user and any metadata required. It is mandatory to specify the following claims: * issuer (`iss`): Your API key * subject (`sub`): Workspace identifier * expiration time (`exp`): Timestamp (unix epoch time) until the token is valid. It is highly recommended to set the exp timestamp for a short period, i.e. a matter of seconds. This way, if a token is intercepted or shared, the token will only be valid for a short period of time.  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"exp\": 1586112639 } ```  ### Payload for Partners Our partners can send their unique identifier (provided by us) in JWT's partner_id claim. If the `partner_id` value is specified in the JWT, the organization making the request is automatically connected to the partner account. * Partner ID (`partner_id`): Unique identifier provide by PDF Generator API team  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"partner_id\": \"my-partner-identifier\",   \"exp\": 1586112639 } ```  ### Signature To create the signature part you have to take the encoded header, the encoded payload, a secret, the algorithm specified in the header, and sign that. The signature is used to verify the message wasn't changed along the way, and, in the case of tokens signed with a private key, it can also verify that the sender of the JWT is who it says it is. ``` HMACSHA256(     base64UrlEncode(header) + \".\" +     base64UrlEncode(payload),     API_SECRET) ```  ### Putting all together The output is three Base64-URL strings separated by dots. The following shows a JWT that has the previous header and payload encoded, and it is signed with a secret. ``` eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0.SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q  // Base64 encoded header: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 // Base64 encoded payload: eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0 // Signature: SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q ```  ## Temporary JWTs You can create a temporary token in [Account Settings](https://pdfgeneratorapi.com/account/organization) page after you login to PDF Generator API. The generated token uses your email address as the subject (`sub`) value and is valid for __15 minutes__. You can also use [jwt.io](https://jwt.io/) to generate test tokens for your API calls. These test tokens should never be used in production applications. *  *  *  *  *  # Error codes  Every error response is a JSON object with a `message` string. Request validation failures (422) also include an `errors` object keyed by the field that failed.  ```json {   \"message\": \"The identifier field is required.\",   \"errors\": {     \"identifier\": [\"The identifier field is required.\"]   } } ```  | Code   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | 400    | Bad Request                    | | 401    | Unauthorized                   | | 402    | Payment Required               | | 403    | Forbidden                      | | 404    | Not Found                      | | 405    | Method Not Allowed             | | 409    | Conflict                       | | 410    | Gone                           | | 422    | Unprocessable Entity           | | 429    | Too Many Requests              | | 500    | Internal Server Error          | | 503    | Service Unavailable            |  ## 401 Unauthorized | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Authentication failed: JWT Token missing.                                         | | Authentication failed: Malformed JWT Token.                                       | | Authentication failed: Expired JWT Token.                                         | | Authentication failed: Invalid workspace.                                         | | Authentication failed: Invalid organization.                                      | | Authentication failed: This application no longer has access to the workspace.   | | Authentication failed: The sub field is required. (also `iss` and `exp`)          |  ## 402 Payment Required | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Your account is suspended, please upgrade your account or contact support@pdfgeneratorapi.com. |  ## 403 Forbidden | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | You don't have permission to access this content. Please get in touch with your organization administrator to update your access permissions. | | This application was not granted permission for this request.                    | | Deleting own user is not allowed.                                                 | | Deleting organization owner is not allowed.                                       |  ## 404 Not Found | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Entity not found.                                                                 | | Route not found.                                                                  | | Workspace doesn’t have access to read the template.                               |  ## 422 Unprocessable Entity | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Unable to parse JSON, please check formatting.                                    | | Template id should be a numeric value.                                            | | The per page must be at least 1. (with `errors.per_page`)                         |  ## 429 Too Many Requests | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Per-second rate limit exceeded. Please slow down your requests.                   | | Per-minute rate limit exceeded. Please try again in a minute.                     | | Global per-second rate limit exceeded. Please slow down your requests.            | | Global per-minute rate limit exceeded. Please try again in a minute.              |  *  *  *  *  * 
  *
- * The version of the OpenAPI document: 4.0.31
+ * The version of the OpenAPI document: 4.0.36
  * Contact: support@pdfgeneratorapi.com
  * Generated by: https://github.com/openapitools/openapi-generator.git
  */
@@ -115,9 +115,10 @@ namespace PDFGeneratorAPI.Client.Api
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="templateId">Template unique identifier</param>
+        /// <param name="images">&#x60;omit&#x60; replaces every file embedded in the definition with a short marker naming its type and size, such as &#x60;[omitted: image/png, 48 KB]&#x60;: an image given as a data URI (a component&#39;s &#x60;value&#x60;, a page&#39;s &#x60;backgroundImage&#x60;, an entry of &#x60;resources&#x60;) and the &#x60;backgroundPdf&#x60;. The rest of the definition is unchanged. A definition that still carries a marker cannot be saved: read the template with its images to change it, or change it with the template builder. &#x60;include&#x60;, the default, returns the definition whole.  (optional, default to include)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTemplateApiResponse"/>&gt;</returns>
-        Task<IGetTemplateApiResponse> GetTemplateAsync(int templateId, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetTemplateApiResponse> GetTemplateAsync(int templateId, Option<string> images = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get template
@@ -126,9 +127,10 @@ namespace PDFGeneratorAPI.Client.Api
         /// Returns template configuration
         /// </remarks>
         /// <param name="templateId">Template unique identifier</param>
+        /// <param name="images">&#x60;omit&#x60; replaces every file embedded in the definition with a short marker naming its type and size, such as &#x60;[omitted: image/png, 48 KB]&#x60;: an image given as a data URI (a component&#39;s &#x60;value&#x60;, a page&#39;s &#x60;backgroundImage&#x60;, an entry of &#x60;resources&#x60;) and the &#x60;backgroundPdf&#x60;. The rest of the definition is unchanged. A definition that still carries a marker cannot be saved: read the template with its images to change it, or change it with the template builder. &#x60;include&#x60;, the default, returns the definition whole.  (optional, default to include)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTemplateApiResponse"/>?&gt;</returns>
-        Task<IGetTemplateApiResponse?> GetTemplateOrDefaultAsync(int templateId, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetTemplateApiResponse?> GetTemplateOrDefaultAsync(int templateId, Option<string> images = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get template data fields
@@ -186,9 +188,12 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="access">Filter template by access type. No values returns all templates. private - returns only private templates, organization - returns only organization templates. (optional)</param>
         /// <param name="page">Pagination: page to return (optional, default to 1)</param>
         /// <param name="perPage">Pagination: How many records to return per page (optional, default to 15)</param>
+        /// <param name="orderBy">Field to sort the templates by. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional, default to updated_at)</param>
+        /// <param name="orderDirection">Sort direction. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional, default to desc)</param>
+        /// <param name="search">Returns templates whose ID, name, tags, creation date or modification date contains the search value. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTemplatesApiResponse"/>&gt;</returns>
-        Task<IGetTemplatesApiResponse> GetTemplatesAsync(Option<string> name = default, Option<string> tags = default, Option<string> access = default, Option<int> page = default, Option<int> perPage = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetTemplatesApiResponse> GetTemplatesAsync(Option<string> name = default, Option<string> tags = default, Option<string> access = default, Option<int> page = default, Option<int> perPage = default, Option<string> orderBy = default, Option<string> orderDirection = default, Option<string> search = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get templates
@@ -201,9 +206,12 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="access">Filter template by access type. No values returns all templates. private - returns only private templates, organization - returns only organization templates. (optional)</param>
         /// <param name="page">Pagination: page to return (optional, default to 1)</param>
         /// <param name="perPage">Pagination: How many records to return per page (optional, default to 15)</param>
+        /// <param name="orderBy">Field to sort the templates by. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional, default to updated_at)</param>
+        /// <param name="orderDirection">Sort direction. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional, default to desc)</param>
+        /// <param name="search">Returns templates whose ID, name, tags, creation date or modification date contains the search value. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTemplatesApiResponse"/>?&gt;</returns>
-        Task<IGetTemplatesApiResponse?> GetTemplatesOrDefaultAsync(Option<string> name = default, Option<string> tags = default, Option<string> access = default, Option<int> page = default, Option<int> perPage = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetTemplatesApiResponse?> GetTemplatesOrDefaultAsync(Option<string> name = default, Option<string> tags = default, Option<string> access = default, Option<int> page = default, Option<int> perPage = default, Option<string> orderBy = default, Option<string> orderDirection = default, Option<string> search = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Import template
@@ -227,6 +235,29 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IImportTemplateApiResponse"/>?&gt;</returns>
         Task<IImportTemplateApiResponse?> ImportTemplateOrDefaultAsync(ImportTemplateRequest importTemplateRequest, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Measure text
+        /// </summary>
+        /// <remarks>
+        /// Lays out up to 20 texts the way a template&#39;s text components draw them and returns, for each, its width on one line, the lines it breaks into at the given width and its height, so a text box can be sized before the template is rendered. Font sizes are in pixels; widths and heights are in &#x60;unit&#x60;. A text is measured as given: &#x60;{placeholders}&#x60; are not filled in. A text containing HTML is measured for its height only, the height the template&#39;s layout gives it; its &#x60;width&#x60;, &#x60;lines&#x60; and &#x60;line_count&#x60; are &#x60;null&#x60;. 
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="measureTextRequest"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IMeasureTextApiResponse"/>&gt;</returns>
+        Task<IMeasureTextApiResponse> MeasureTextAsync(MeasureTextRequest measureTextRequest, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Measure text
+        /// </summary>
+        /// <remarks>
+        /// Lays out up to 20 texts the way a template&#39;s text components draw them and returns, for each, its width on one line, the lines it breaks into at the given width and its height, so a text box can be sized before the template is rendered. Font sizes are in pixels; widths and heights are in &#x60;unit&#x60;. A text is measured as given: &#x60;{placeholders}&#x60; are not filled in. A text containing HTML is measured for its height only, the height the template&#39;s layout gives it; its &#x60;width&#x60;, &#x60;lines&#x60; and &#x60;line_count&#x60; are &#x60;null&#x60;. 
+        /// </remarks>
+        /// <param name="measureTextRequest"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IMeasureTextApiResponse"/>?&gt;</returns>
+        Task<IMeasureTextApiResponse?> MeasureTextOrDefaultAsync(MeasureTextRequest measureTextRequest, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Open editor
@@ -257,26 +288,26 @@ namespace PDFGeneratorAPI.Client.Api
         /// Update template
         /// </summary>
         /// <remarks>
-        /// Updates template configuration. Each top-level field sent (name, layout, pages and the rest) replaces the stored one, so pages must be complete, with every component.
+        /// Updates template configuration. Each top-level field sent (name, layout, pages and the rest) replaces the stored one, so pages must be complete, with every component. A field left out keeps its stored value, the name included.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="templateId">Template unique identifier</param>
-        /// <param name="templateDefinitionNew">Template configuration</param>
+        /// <param name="templateDefinitionUpdate">The template configuration to change</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IUpdateTemplateApiResponse"/>&gt;</returns>
-        Task<IUpdateTemplateApiResponse> UpdateTemplateAsync(int templateId, TemplateDefinitionNew templateDefinitionNew, System.Threading.CancellationToken cancellationToken = default);
+        Task<IUpdateTemplateApiResponse> UpdateTemplateAsync(int templateId, TemplateDefinitionUpdate templateDefinitionUpdate, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Update template
         /// </summary>
         /// <remarks>
-        /// Updates template configuration. Each top-level field sent (name, layout, pages and the rest) replaces the stored one, so pages must be complete, with every component.
+        /// Updates template configuration. Each top-level field sent (name, layout, pages and the rest) replaces the stored one, so pages must be complete, with every component. A field left out keeps its stored value, the name included.
         /// </remarks>
         /// <param name="templateId">Template unique identifier</param>
-        /// <param name="templateDefinitionNew">Template configuration</param>
+        /// <param name="templateDefinitionUpdate">The template configuration to change</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IUpdateTemplateApiResponse"/>?&gt;</returns>
-        Task<IUpdateTemplateApiResponse?> UpdateTemplateOrDefaultAsync(int templateId, TemplateDefinitionNew templateDefinitionNew, System.Threading.CancellationToken cancellationToken = default);
+        Task<IUpdateTemplateApiResponse?> UpdateTemplateOrDefaultAsync(int templateId, TemplateDefinitionUpdate templateDefinitionUpdate, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Validate template
@@ -305,7 +336,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="ICopyTemplateApiResponse"/>
     /// </summary>
-    public interface ICopyTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, ICreated<PDFGeneratorAPI.Client.Model.InlineObject19?>, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface ICopyTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, ICreated<PDFGeneratorAPI.Client.Model.InlineObject18?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 201 Created
@@ -359,7 +390,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="ICreateTemplateApiResponse"/>
     /// </summary>
-    public interface ICreateTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, ICreated<PDFGeneratorAPI.Client.Model.InlineObject19?>, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface ICreateTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, ICreated<PDFGeneratorAPI.Client.Model.InlineObject18?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 201 Created
@@ -413,7 +444,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="IDeleteTemplateApiResponse"/>
     /// </summary>
-    public interface IDeleteTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface IDeleteTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 204 NoContent
@@ -467,7 +498,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="IGetTemplateApiResponse"/>
     /// </summary>
-    public interface IGetTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject19?>, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface IGetTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject18?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -521,7 +552,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="IGetTemplateDataApiResponse"/>
     /// </summary>
-    public interface IGetTemplateDataApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject2?>, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface IGetTemplateDataApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject2?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -575,7 +606,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="IGetTemplateSchemaApiResponse"/>
     /// </summary>
-    public interface IGetTemplateSchemaApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<Object?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface IGetTemplateSchemaApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.GetTemplateSchema200Response?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -599,7 +630,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="IGetTemplatesApiResponse"/>
     /// </summary>
-    public interface IGetTemplatesApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject4?>, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface IGetTemplatesApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject4?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -653,7 +684,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="IImportTemplateApiResponse"/>
     /// </summary>
-    public interface IImportTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, ICreated<PDFGeneratorAPI.Client.Model.InlineObject19?>, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface IImportTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, ICreated<PDFGeneratorAPI.Client.Model.InlineObject18?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 201 Created
@@ -705,9 +736,51 @@ namespace PDFGeneratorAPI.Client.Api
     }
 
     /// <summary>
+    /// The <see cref="IMeasureTextApiResponse"/>
+    /// </summary>
+    public interface IMeasureTextApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.MeasureText200Response?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+    }
+
+    /// <summary>
     /// The <see cref="IOpenEditorApiResponse"/>
     /// </summary>
-    public interface IOpenEditorApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject3?>, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface IOpenEditorApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject3?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -761,7 +834,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="IUpdateTemplateApiResponse"/>
     /// </summary>
-    public interface IUpdateTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject19?>, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface IUpdateTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject18?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -815,7 +888,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="IValidateTemplateApiResponse"/>
     /// </summary>
-    public interface IValidateTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject1?>, IUnauthorized<PDFGeneratorAPI.Client.Model.InlineObject24?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.InlineObject25?>, IForbidden<PDFGeneratorAPI.Client.Model.InlineObject26?>, INotFound<PDFGeneratorAPI.Client.Model.InlineObject27?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.InlineObject29?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.InlineObject30?>, IInternalServerError<PDFGeneratorAPI.Client.Model.InlineObject31?>
+    public interface IValidateTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IOk<PDFGeneratorAPI.Client.Model.InlineObject1?>, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -1029,6 +1102,26 @@ namespace PDFGeneratorAPI.Client.Api
         internal void ExecuteOnErrorImportTemplate(Exception exception)
         {
             OnErrorImportTemplate?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnMeasureText;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorMeasureText;
+
+        internal void ExecuteOnMeasureText(TemplatesApi.MeasureTextApiResponse apiResponse)
+        {
+            OnMeasureText?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorMeasureText(Exception exception)
+        {
+            OnErrorMeasureText?.Invoke(this, new ExceptionEventArgs(exception));
         }
 
         /// <summary>
@@ -1351,11 +1444,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 201 Created
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject19? Created()
+            public PDFGeneratorAPI.Client.Model.InlineObject18? Created()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsCreated
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject19>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject18>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1364,7 +1457,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryCreated([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject19? result)
+            public bool TryCreated([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject18? result)
             {
                 result = null;
 
@@ -1389,11 +1482,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1402,7 +1495,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -1427,11 +1520,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1440,7 +1533,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -1465,11 +1558,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1478,7 +1571,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -1503,11 +1596,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1516,7 +1609,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -1541,11 +1634,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1554,7 +1647,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -1579,11 +1672,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1592,7 +1685,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -1617,11 +1710,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1630,7 +1723,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -1860,11 +1953,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 201 Created
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject19? Created()
+            public PDFGeneratorAPI.Client.Model.InlineObject18? Created()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsCreated
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject19>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject18>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1873,7 +1966,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryCreated([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject19? result)
+            public bool TryCreated([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject18? result)
             {
                 result = null;
 
@@ -1898,11 +1991,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1911,7 +2004,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -1936,11 +2029,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1949,7 +2042,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -1974,11 +2067,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -1987,7 +2080,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2012,11 +2105,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2025,7 +2118,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2050,11 +2143,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2063,7 +2156,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -2088,11 +2181,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2101,7 +2194,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2126,11 +2219,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2139,7 +2232,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2350,11 +2443,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2363,7 +2456,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2388,11 +2481,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2401,7 +2494,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2426,11 +2519,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2439,7 +2532,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2464,11 +2557,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2477,7 +2570,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2502,11 +2595,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2515,7 +2608,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -2540,11 +2633,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2553,7 +2646,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2578,11 +2671,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2591,7 +2684,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2617,17 +2710,29 @@ namespace PDFGeneratorAPI.Client.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetTemplate(ref int templateId);
+        partial void FormatGetTemplate(ref int templateId, ref Option<string> images);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="images"></param>
+        /// <returns></returns>
+        private void ValidateGetTemplate(Option<string> images)
+        {
+            if (images.IsSet && images.Value == null)
+                throw new ArgumentNullException(nameof(images));
+        }
 
         /// <summary>
         /// Processes the server response
         /// </summary>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="templateId"></param>
-        private void AfterGetTemplateDefaultImplementation(IGetTemplateApiResponse apiResponseLocalVar, int templateId)
+        /// <param name="images"></param>
+        private void AfterGetTemplateDefaultImplementation(IGetTemplateApiResponse apiResponseLocalVar, int templateId, Option<string> images)
         {
             bool suppressDefaultLog = false;
-            AfterGetTemplate(ref suppressDefaultLog, apiResponseLocalVar, templateId);
+            AfterGetTemplate(ref suppressDefaultLog, apiResponseLocalVar, templateId, images);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -2638,7 +2743,8 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="suppressDefaultLog"></param>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="templateId"></param>
-        partial void AfterGetTemplate(ref bool suppressDefaultLog, IGetTemplateApiResponse apiResponseLocalVar, int templateId);
+        /// <param name="images"></param>
+        partial void AfterGetTemplate(ref bool suppressDefaultLog, IGetTemplateApiResponse apiResponseLocalVar, int templateId, Option<string> images);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -2647,10 +2753,11 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="templateId"></param>
-        private void OnErrorGetTemplateDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, int templateId)
+        /// <param name="images"></param>
+        private void OnErrorGetTemplateDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, int templateId, Option<string> images)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetTemplate(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, templateId);
+            OnErrorGetTemplate(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, templateId, images);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -2663,19 +2770,21 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="templateId"></param>
-        partial void OnErrorGetTemplate(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, int templateId);
+        /// <param name="images"></param>
+        partial void OnErrorGetTemplate(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, int templateId, Option<string> images);
 
         /// <summary>
         /// Get template Returns template configuration
         /// </summary>
         /// <param name="templateId">Template unique identifier</param>
+        /// <param name="images">&#x60;omit&#x60; replaces every file embedded in the definition with a short marker naming its type and size, such as &#x60;[omitted: image/png, 48 KB]&#x60;: an image given as a data URI (a component&#39;s &#x60;value&#x60;, a page&#39;s &#x60;backgroundImage&#x60;, an entry of &#x60;resources&#x60;) and the &#x60;backgroundPdf&#x60;. The rest of the definition is unchanged. A definition that still carries a marker cannot be saved: read the template with its images to change it, or change it with the template builder. &#x60;include&#x60;, the default, returns the definition whole.  (optional, default to include)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTemplateApiResponse"/>&gt;</returns>
-        public async Task<IGetTemplateApiResponse?> GetTemplateOrDefaultAsync(int templateId, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetTemplateApiResponse?> GetTemplateOrDefaultAsync(int templateId, Option<string> images = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetTemplateAsync(templateId, cancellationToken).ConfigureAwait(false);
+                return await GetTemplateAsync(templateId, images, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -2688,15 +2797,18 @@ namespace PDFGeneratorAPI.Client.Api
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="templateId">Template unique identifier</param>
+        /// <param name="images">&#x60;omit&#x60; replaces every file embedded in the definition with a short marker naming its type and size, such as &#x60;[omitted: image/png, 48 KB]&#x60;: an image given as a data URI (a component&#39;s &#x60;value&#x60;, a page&#39;s &#x60;backgroundImage&#x60;, an entry of &#x60;resources&#x60;) and the &#x60;backgroundPdf&#x60;. The rest of the definition is unchanged. A definition that still carries a marker cannot be saved: read the template with its images to change it, or change it with the template builder. &#x60;include&#x60;, the default, returns the definition whole.  (optional, default to include)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTemplateApiResponse"/>&gt;</returns>
-        public async Task<IGetTemplateApiResponse> GetTemplateAsync(int templateId, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetTemplateApiResponse> GetTemplateAsync(int templateId, Option<string> images = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetTemplate(ref templateId);
+                ValidateGetTemplate(images);
+
+                FormatGetTemplate(ref templateId, ref images);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -2707,6 +2819,13 @@ namespace PDFGeneratorAPI.Client.Api
                         ? "/templates/{templateId}"
                         : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/templates/{templateId}");
                     uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BtemplateId%7D", Uri.EscapeDataString(templateId.ToString()));
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (images.IsSet)
+                        parseQueryStringLocalVar["images"] = ClientUtils.ParameterToString(images.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
                     List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
                     httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
@@ -2738,7 +2857,7 @@ namespace PDFGeneratorAPI.Client.Api
 
                         GetTemplateApiResponse apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/templates/{templateId}", requestedAtLocalVar, _jsonSerializerOptions);
 
-                        AfterGetTemplateDefaultImplementation(apiResponseLocalVar, templateId);
+                        AfterGetTemplateDefaultImplementation(apiResponseLocalVar, templateId, images);
 
                         Events.ExecuteOnGetTemplate(apiResponseLocalVar);
 
@@ -2752,7 +2871,7 @@ namespace PDFGeneratorAPI.Client.Api
             }
             catch(Exception e)
             {
-                OnErrorGetTemplateDefaultImplementation(e, "/templates/{templateId}", uriBuilderLocalVar.Path, templateId);
+                OnErrorGetTemplateDefaultImplementation(e, "/templates/{templateId}", uriBuilderLocalVar.Path, templateId, images);
                 Events.ExecuteOnErrorGetTemplate(e);
                 throw;
             }
@@ -2796,11 +2915,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 200 Ok
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject19? Ok()
+            public PDFGeneratorAPI.Client.Model.InlineObject18? Ok()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsOk
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject19>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject18>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2809,7 +2928,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryOk([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject19? result)
+            public bool TryOk([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject18? result)
             {
                 result = null;
 
@@ -2834,11 +2953,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2847,7 +2966,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2872,11 +2991,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2885,7 +3004,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2910,11 +3029,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2923,7 +3042,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2948,11 +3067,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2961,7 +3080,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -2986,11 +3105,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -2999,7 +3118,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -3024,11 +3143,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3037,7 +3156,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3062,11 +3181,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3075,7 +3194,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3318,11 +3437,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3331,7 +3450,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3356,11 +3475,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3369,7 +3488,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3394,11 +3513,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3407,7 +3526,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3432,11 +3551,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3445,7 +3564,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3470,11 +3589,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3483,7 +3602,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -3508,11 +3627,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3521,7 +3640,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3546,11 +3665,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3559,7 +3678,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3665,14 +3784,7 @@ namespace PDFGeneratorAPI.Client.Api
                         ? "/templates/schema"
                         : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/templates/schema");
 
-                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
                     httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
-
-                    BearerToken bearerTokenLocalVar1 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
-
-                    tokenBaseLocalVars.Add(bearerTokenLocalVar1);
-
-                    bearerTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar, "");
 
                     string[] acceptLocalVars = new string[] {
                         "application/json"
@@ -3698,10 +3810,6 @@ namespace PDFGeneratorAPI.Client.Api
                         AfterGetTemplateSchemaDefaultImplementation(apiResponseLocalVar);
 
                         Events.ExecuteOnGetTemplateSchema(apiResponseLocalVar);
-
-                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
-                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
-                                tokenBaseLocalVar.BeginRateLimit();
 
                         return apiResponseLocalVar;
                     }
@@ -3753,11 +3861,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 200 Ok
             /// </summary>
             /// <returns></returns>
-            public Object? Ok()
+            public PDFGeneratorAPI.Client.Model.GetTemplateSchema200Response? Ok()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsOk
-                    ? System.Text.Json.JsonSerializer.Deserialize<Object>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.GetTemplateSchema200Response>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3766,7 +3874,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryOk([NotNullWhen(true)]out Object? result)
+            public bool TryOk([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.GetTemplateSchema200Response? result)
             {
                 result = null;
 
@@ -3791,11 +3899,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3804,7 +3912,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3829,11 +3937,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -3842,7 +3950,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -3868,7 +3976,7 @@ namespace PDFGeneratorAPI.Client.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetTemplates(ref Option<string> name, ref Option<string> tags, ref Option<string> access, ref Option<int> page, ref Option<int> perPage);
+        partial void FormatGetTemplates(ref Option<string> name, ref Option<string> tags, ref Option<string> access, ref Option<int> page, ref Option<int> perPage, ref Option<string> orderBy, ref Option<string> orderDirection, ref Option<string> search);
 
         /// <summary>
         /// Validates the request parameters
@@ -3876,8 +3984,11 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="name"></param>
         /// <param name="tags"></param>
         /// <param name="access"></param>
+        /// <param name="orderBy"></param>
+        /// <param name="orderDirection"></param>
+        /// <param name="search"></param>
         /// <returns></returns>
-        private void ValidateGetTemplates(Option<string> name, Option<string> tags, Option<string> access)
+        private void ValidateGetTemplates(Option<string> name, Option<string> tags, Option<string> access, Option<string> orderBy, Option<string> orderDirection, Option<string> search)
         {
             if (name.IsSet && name.Value == null)
                 throw new ArgumentNullException(nameof(name));
@@ -3887,6 +3998,15 @@ namespace PDFGeneratorAPI.Client.Api
 
             if (access.IsSet && access.Value == null)
                 throw new ArgumentNullException(nameof(access));
+
+            if (orderBy.IsSet && orderBy.Value == null)
+                throw new ArgumentNullException(nameof(orderBy));
+
+            if (orderDirection.IsSet && orderDirection.Value == null)
+                throw new ArgumentNullException(nameof(orderDirection));
+
+            if (search.IsSet && search.Value == null)
+                throw new ArgumentNullException(nameof(search));
         }
 
         /// <summary>
@@ -3898,10 +4018,13 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="access"></param>
         /// <param name="page"></param>
         /// <param name="perPage"></param>
-        private void AfterGetTemplatesDefaultImplementation(IGetTemplatesApiResponse apiResponseLocalVar, Option<string> name, Option<string> tags, Option<string> access, Option<int> page, Option<int> perPage)
+        /// <param name="orderBy"></param>
+        /// <param name="orderDirection"></param>
+        /// <param name="search"></param>
+        private void AfterGetTemplatesDefaultImplementation(IGetTemplatesApiResponse apiResponseLocalVar, Option<string> name, Option<string> tags, Option<string> access, Option<int> page, Option<int> perPage, Option<string> orderBy, Option<string> orderDirection, Option<string> search)
         {
             bool suppressDefaultLog = false;
-            AfterGetTemplates(ref suppressDefaultLog, apiResponseLocalVar, name, tags, access, page, perPage);
+            AfterGetTemplates(ref suppressDefaultLog, apiResponseLocalVar, name, tags, access, page, perPage, orderBy, orderDirection, search);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -3916,7 +4039,10 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="access"></param>
         /// <param name="page"></param>
         /// <param name="perPage"></param>
-        partial void AfterGetTemplates(ref bool suppressDefaultLog, IGetTemplatesApiResponse apiResponseLocalVar, Option<string> name, Option<string> tags, Option<string> access, Option<int> page, Option<int> perPage);
+        /// <param name="orderBy"></param>
+        /// <param name="orderDirection"></param>
+        /// <param name="search"></param>
+        partial void AfterGetTemplates(ref bool suppressDefaultLog, IGetTemplatesApiResponse apiResponseLocalVar, Option<string> name, Option<string> tags, Option<string> access, Option<int> page, Option<int> perPage, Option<string> orderBy, Option<string> orderDirection, Option<string> search);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -3929,10 +4055,13 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="access"></param>
         /// <param name="page"></param>
         /// <param name="perPage"></param>
-        private void OnErrorGetTemplatesDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> name, Option<string> tags, Option<string> access, Option<int> page, Option<int> perPage)
+        /// <param name="orderBy"></param>
+        /// <param name="orderDirection"></param>
+        /// <param name="search"></param>
+        private void OnErrorGetTemplatesDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> name, Option<string> tags, Option<string> access, Option<int> page, Option<int> perPage, Option<string> orderBy, Option<string> orderDirection, Option<string> search)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetTemplates(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, name, tags, access, page, perPage);
+            OnErrorGetTemplates(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, name, tags, access, page, perPage, orderBy, orderDirection, search);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -3949,7 +4078,10 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="access"></param>
         /// <param name="page"></param>
         /// <param name="perPage"></param>
-        partial void OnErrorGetTemplates(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> name, Option<string> tags, Option<string> access, Option<int> page, Option<int> perPage);
+        /// <param name="orderBy"></param>
+        /// <param name="orderDirection"></param>
+        /// <param name="search"></param>
+        partial void OnErrorGetTemplates(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> name, Option<string> tags, Option<string> access, Option<int> page, Option<int> perPage, Option<string> orderBy, Option<string> orderDirection, Option<string> search);
 
         /// <summary>
         /// Get templates Returns a list of templates available for the authenticated workspace
@@ -3959,13 +4091,16 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="access">Filter template by access type. No values returns all templates. private - returns only private templates, organization - returns only organization templates. (optional)</param>
         /// <param name="page">Pagination: page to return (optional, default to 1)</param>
         /// <param name="perPage">Pagination: How many records to return per page (optional, default to 15)</param>
+        /// <param name="orderBy">Field to sort the templates by. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional, default to updated_at)</param>
+        /// <param name="orderDirection">Sort direction. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional, default to desc)</param>
+        /// <param name="search">Returns templates whose ID, name, tags, creation date or modification date contains the search value. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTemplatesApiResponse"/>&gt;</returns>
-        public async Task<IGetTemplatesApiResponse?> GetTemplatesOrDefaultAsync(Option<string> name = default, Option<string> tags = default, Option<string> access = default, Option<int> page = default, Option<int> perPage = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetTemplatesApiResponse?> GetTemplatesOrDefaultAsync(Option<string> name = default, Option<string> tags = default, Option<string> access = default, Option<int> page = default, Option<int> perPage = default, Option<string> orderBy = default, Option<string> orderDirection = default, Option<string> search = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetTemplatesAsync(name, tags, access, page, perPage, cancellationToken).ConfigureAwait(false);
+                return await GetTemplatesAsync(name, tags, access, page, perPage, orderBy, orderDirection, search, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -3982,17 +4117,20 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="access">Filter template by access type. No values returns all templates. private - returns only private templates, organization - returns only organization templates. (optional)</param>
         /// <param name="page">Pagination: page to return (optional, default to 1)</param>
         /// <param name="perPage">Pagination: How many records to return per page (optional, default to 15)</param>
+        /// <param name="orderBy">Field to sort the templates by. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional, default to updated_at)</param>
+        /// <param name="orderDirection">Sort direction. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional, default to desc)</param>
+        /// <param name="search">Returns templates whose ID, name, tags, creation date or modification date contains the search value. Ignored when &#x60;name&#x60; or &#x60;tags&#x60; is set. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTemplatesApiResponse"/>&gt;</returns>
-        public async Task<IGetTemplatesApiResponse> GetTemplatesAsync(Option<string> name = default, Option<string> tags = default, Option<string> access = default, Option<int> page = default, Option<int> perPage = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetTemplatesApiResponse> GetTemplatesAsync(Option<string> name = default, Option<string> tags = default, Option<string> access = default, Option<int> page = default, Option<int> perPage = default, Option<string> orderBy = default, Option<string> orderDirection = default, Option<string> search = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateGetTemplates(name, tags, access);
+                ValidateGetTemplates(name, tags, access, orderBy, orderDirection, search);
 
-                FormatGetTemplates(ref name, ref tags, ref access, ref page, ref perPage);
+                FormatGetTemplates(ref name, ref tags, ref access, ref page, ref perPage, ref orderBy, ref orderDirection, ref search);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -4019,6 +4157,15 @@ namespace PDFGeneratorAPI.Client.Api
 
                     if (perPage.IsSet)
                         parseQueryStringLocalVar["per_page"] = ClientUtils.ParameterToString(perPage.Value);
+
+                    if (orderBy.IsSet)
+                        parseQueryStringLocalVar["order_by"] = ClientUtils.ParameterToString(orderBy.Value);
+
+                    if (orderDirection.IsSet)
+                        parseQueryStringLocalVar["order_direction"] = ClientUtils.ParameterToString(orderDirection.Value);
+
+                    if (search.IsSet)
+                        parseQueryStringLocalVar["search"] = ClientUtils.ParameterToString(search.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -4052,7 +4199,7 @@ namespace PDFGeneratorAPI.Client.Api
 
                         GetTemplatesApiResponse apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/templates", requestedAtLocalVar, _jsonSerializerOptions);
 
-                        AfterGetTemplatesDefaultImplementation(apiResponseLocalVar, name, tags, access, page, perPage);
+                        AfterGetTemplatesDefaultImplementation(apiResponseLocalVar, name, tags, access, page, perPage, orderBy, orderDirection, search);
 
                         Events.ExecuteOnGetTemplates(apiResponseLocalVar);
 
@@ -4066,7 +4213,7 @@ namespace PDFGeneratorAPI.Client.Api
             }
             catch(Exception e)
             {
-                OnErrorGetTemplatesDefaultImplementation(e, "/templates", uriBuilderLocalVar.Path, name, tags, access, page, perPage);
+                OnErrorGetTemplatesDefaultImplementation(e, "/templates", uriBuilderLocalVar.Path, name, tags, access, page, perPage, orderBy, orderDirection, search);
                 Events.ExecuteOnErrorGetTemplates(e);
                 throw;
             }
@@ -4148,11 +4295,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4161,7 +4308,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4186,11 +4333,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4199,7 +4346,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4224,11 +4371,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4237,7 +4384,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4262,11 +4409,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4275,7 +4422,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4300,11 +4447,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4313,7 +4460,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -4338,11 +4485,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4351,7 +4498,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4376,11 +4523,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4389,7 +4536,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4619,11 +4766,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 201 Created
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject19? Created()
+            public PDFGeneratorAPI.Client.Model.InlineObject18? Created()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsCreated
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject19>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject18>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4632,7 +4779,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryCreated([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject19? result)
+            public bool TryCreated([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject18? result)
             {
                 result = null;
 
@@ -4657,11 +4804,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4670,7 +4817,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4695,11 +4842,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4708,7 +4855,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4733,11 +4880,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4746,7 +4893,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4771,11 +4918,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4784,7 +4931,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4809,11 +4956,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4822,7 +4969,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -4847,11 +4994,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4860,7 +5007,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -4885,11 +5032,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -4898,7 +5045,440 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatMeasureText(MeasureTextRequest measureTextRequest);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="measureTextRequest"></param>
+        /// <returns></returns>
+        private void ValidateMeasureText(MeasureTextRequest measureTextRequest)
+        {
+            if (measureTextRequest == null)
+                throw new ArgumentNullException(nameof(measureTextRequest));
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="measureTextRequest"></param>
+        private void AfterMeasureTextDefaultImplementation(IMeasureTextApiResponse apiResponseLocalVar, MeasureTextRequest measureTextRequest)
+        {
+            bool suppressDefaultLog = false;
+            AfterMeasureText(ref suppressDefaultLog, apiResponseLocalVar, measureTextRequest);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="measureTextRequest"></param>
+        partial void AfterMeasureText(ref bool suppressDefaultLog, IMeasureTextApiResponse apiResponseLocalVar, MeasureTextRequest measureTextRequest);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="measureTextRequest"></param>
+        private void OnErrorMeasureTextDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, MeasureTextRequest measureTextRequest)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorMeasureText(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, measureTextRequest);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="measureTextRequest"></param>
+        partial void OnErrorMeasureText(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, MeasureTextRequest measureTextRequest);
+
+        /// <summary>
+        /// Measure text Lays out up to 20 texts the way a template&#39;s text components draw them and returns, for each, its width on one line, the lines it breaks into at the given width and its height, so a text box can be sized before the template is rendered. Font sizes are in pixels; widths and heights are in &#x60;unit&#x60;. A text is measured as given: &#x60;{placeholders}&#x60; are not filled in. A text containing HTML is measured for its height only, the height the template&#39;s layout gives it; its &#x60;width&#x60;, &#x60;lines&#x60; and &#x60;line_count&#x60; are &#x60;null&#x60;. 
+        /// </summary>
+        /// <param name="measureTextRequest"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IMeasureTextApiResponse"/>&gt;</returns>
+        public async Task<IMeasureTextApiResponse?> MeasureTextOrDefaultAsync(MeasureTextRequest measureTextRequest, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await MeasureTextAsync(measureTextRequest, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Measure text Lays out up to 20 texts the way a template&#39;s text components draw them and returns, for each, its width on one line, the lines it breaks into at the given width and its height, so a text box can be sized before the template is rendered. Font sizes are in pixels; widths and heights are in &#x60;unit&#x60;. A text is measured as given: &#x60;{placeholders}&#x60; are not filled in. A text containing HTML is measured for its height only, the height the template&#39;s layout gives it; its &#x60;width&#x60;, &#x60;lines&#x60; and &#x60;line_count&#x60; are &#x60;null&#x60;. 
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="measureTextRequest"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IMeasureTextApiResponse"/>&gt;</returns>
+        public async Task<IMeasureTextApiResponse> MeasureTextAsync(MeasureTextRequest measureTextRequest, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                ValidateMeasureText(measureTextRequest);
+
+                FormatMeasureText(measureTextRequest);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/templates/measure-text"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/templates/measure-text");
+
+                    httpRequestMessageLocalVar.Content = (measureTextRequest as object) is System.IO.Stream stream
+                        ? httpRequestMessageLocalVar.Content = new StreamContent(stream)
+                        : httpRequestMessageLocalVar.Content = new StringContent(JsonSerializer.Serialize(measureTextRequest, _jsonSerializerOptions));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar1 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar1);
+
+                    bearerTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] contentTypes = new string[] {
+                        "application/json"
+                    };
+
+                    string? contentTypeLocalVar = ClientUtils.SelectHeaderContentType(contentTypes);
+
+                    if (contentTypeLocalVar != null && httpRequestMessageLocalVar.Content != null)
+                        httpRequestMessageLocalVar.Content.Headers.ContentType = new MediaTypeHeaderValue(contentTypeLocalVar);
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Post;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+                        ILogger<MeasureTextApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<MeasureTextApiResponse>();
+
+                        MeasureTextApiResponse apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/templates/measure-text", requestedAtLocalVar, _jsonSerializerOptions);
+
+                        AfterMeasureTextDefaultImplementation(apiResponseLocalVar, measureTextRequest);
+
+                        Events.ExecuteOnMeasureText(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorMeasureTextDefaultImplementation(e, "/templates/measure-text", uriBuilderLocalVar.Path, measureTextRequest);
+                Events.ExecuteOnErrorMeasureText(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="MeasureTextApiResponse"/>
+        /// </summary>
+        public partial class MeasureTextApiResponse : PDFGeneratorAPI.Client.Client.ApiResponse, IMeasureTextApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<MeasureTextApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="MeasureTextApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public MeasureTextApiResponse(ILogger<MeasureTextApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public PDFGeneratorAPI.Client.Model.MeasureText200Response? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.MeasureText200Response>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.MeasureText200Response? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5173,11 +5753,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5186,7 +5766,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5211,11 +5791,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5224,7 +5804,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5249,11 +5829,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5262,7 +5842,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5287,11 +5867,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5300,7 +5880,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5325,11 +5905,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5338,7 +5918,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -5363,11 +5943,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5376,7 +5956,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5401,11 +5981,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5414,7 +5994,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5440,17 +6020,17 @@ namespace PDFGeneratorAPI.Client.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatUpdateTemplate(ref int templateId, TemplateDefinitionNew templateDefinitionNew);
+        partial void FormatUpdateTemplate(ref int templateId, TemplateDefinitionUpdate templateDefinitionUpdate);
 
         /// <summary>
         /// Validates the request parameters
         /// </summary>
-        /// <param name="templateDefinitionNew"></param>
+        /// <param name="templateDefinitionUpdate"></param>
         /// <returns></returns>
-        private void ValidateUpdateTemplate(TemplateDefinitionNew templateDefinitionNew)
+        private void ValidateUpdateTemplate(TemplateDefinitionUpdate templateDefinitionUpdate)
         {
-            if (templateDefinitionNew == null)
-                throw new ArgumentNullException(nameof(templateDefinitionNew));
+            if (templateDefinitionUpdate == null)
+                throw new ArgumentNullException(nameof(templateDefinitionUpdate));
         }
 
         /// <summary>
@@ -5458,11 +6038,11 @@ namespace PDFGeneratorAPI.Client.Api
         /// </summary>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="templateId"></param>
-        /// <param name="templateDefinitionNew"></param>
-        private void AfterUpdateTemplateDefaultImplementation(IUpdateTemplateApiResponse apiResponseLocalVar, int templateId, TemplateDefinitionNew templateDefinitionNew)
+        /// <param name="templateDefinitionUpdate"></param>
+        private void AfterUpdateTemplateDefaultImplementation(IUpdateTemplateApiResponse apiResponseLocalVar, int templateId, TemplateDefinitionUpdate templateDefinitionUpdate)
         {
             bool suppressDefaultLog = false;
-            AfterUpdateTemplate(ref suppressDefaultLog, apiResponseLocalVar, templateId, templateDefinitionNew);
+            AfterUpdateTemplate(ref suppressDefaultLog, apiResponseLocalVar, templateId, templateDefinitionUpdate);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -5473,8 +6053,8 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="suppressDefaultLog"></param>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="templateId"></param>
-        /// <param name="templateDefinitionNew"></param>
-        partial void AfterUpdateTemplate(ref bool suppressDefaultLog, IUpdateTemplateApiResponse apiResponseLocalVar, int templateId, TemplateDefinitionNew templateDefinitionNew);
+        /// <param name="templateDefinitionUpdate"></param>
+        partial void AfterUpdateTemplate(ref bool suppressDefaultLog, IUpdateTemplateApiResponse apiResponseLocalVar, int templateId, TemplateDefinitionUpdate templateDefinitionUpdate);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -5483,11 +6063,11 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="templateId"></param>
-        /// <param name="templateDefinitionNew"></param>
-        private void OnErrorUpdateTemplateDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, int templateId, TemplateDefinitionNew templateDefinitionNew)
+        /// <param name="templateDefinitionUpdate"></param>
+        private void OnErrorUpdateTemplateDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, int templateId, TemplateDefinitionUpdate templateDefinitionUpdate)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorUpdateTemplate(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, templateId, templateDefinitionNew);
+            OnErrorUpdateTemplate(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, templateId, templateDefinitionUpdate);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -5500,21 +6080,21 @@ namespace PDFGeneratorAPI.Client.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="templateId"></param>
-        /// <param name="templateDefinitionNew"></param>
-        partial void OnErrorUpdateTemplate(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, int templateId, TemplateDefinitionNew templateDefinitionNew);
+        /// <param name="templateDefinitionUpdate"></param>
+        partial void OnErrorUpdateTemplate(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, int templateId, TemplateDefinitionUpdate templateDefinitionUpdate);
 
         /// <summary>
-        /// Update template Updates template configuration. Each top-level field sent (name, layout, pages and the rest) replaces the stored one, so pages must be complete, with every component.
+        /// Update template Updates template configuration. Each top-level field sent (name, layout, pages and the rest) replaces the stored one, so pages must be complete, with every component. A field left out keeps its stored value, the name included.
         /// </summary>
         /// <param name="templateId">Template unique identifier</param>
-        /// <param name="templateDefinitionNew">Template configuration</param>
+        /// <param name="templateDefinitionUpdate">The template configuration to change</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IUpdateTemplateApiResponse"/>&gt;</returns>
-        public async Task<IUpdateTemplateApiResponse?> UpdateTemplateOrDefaultAsync(int templateId, TemplateDefinitionNew templateDefinitionNew, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IUpdateTemplateApiResponse?> UpdateTemplateOrDefaultAsync(int templateId, TemplateDefinitionUpdate templateDefinitionUpdate, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await UpdateTemplateAsync(templateId, templateDefinitionNew, cancellationToken).ConfigureAwait(false);
+                return await UpdateTemplateAsync(templateId, templateDefinitionUpdate, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -5523,22 +6103,22 @@ namespace PDFGeneratorAPI.Client.Api
         }
 
         /// <summary>
-        /// Update template Updates template configuration. Each top-level field sent (name, layout, pages and the rest) replaces the stored one, so pages must be complete, with every component.
+        /// Update template Updates template configuration. Each top-level field sent (name, layout, pages and the rest) replaces the stored one, so pages must be complete, with every component. A field left out keeps its stored value, the name included.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="templateId">Template unique identifier</param>
-        /// <param name="templateDefinitionNew">Template configuration</param>
+        /// <param name="templateDefinitionUpdate">The template configuration to change</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IUpdateTemplateApiResponse"/>&gt;</returns>
-        public async Task<IUpdateTemplateApiResponse> UpdateTemplateAsync(int templateId, TemplateDefinitionNew templateDefinitionNew, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IUpdateTemplateApiResponse> UpdateTemplateAsync(int templateId, TemplateDefinitionUpdate templateDefinitionUpdate, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateUpdateTemplate(templateDefinitionNew);
+                ValidateUpdateTemplate(templateDefinitionUpdate);
 
-                FormatUpdateTemplate(ref templateId, templateDefinitionNew);
+                FormatUpdateTemplate(ref templateId, templateDefinitionUpdate);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -5550,9 +6130,9 @@ namespace PDFGeneratorAPI.Client.Api
                         : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/templates/{templateId}");
                     uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BtemplateId%7D", Uri.EscapeDataString(templateId.ToString()));
 
-                    httpRequestMessageLocalVar.Content = (templateDefinitionNew as object) is System.IO.Stream stream
+                    httpRequestMessageLocalVar.Content = (templateDefinitionUpdate as object) is System.IO.Stream stream
                         ? httpRequestMessageLocalVar.Content = new StreamContent(stream)
-                        : httpRequestMessageLocalVar.Content = new StringContent(JsonSerializer.Serialize(templateDefinitionNew, _jsonSerializerOptions));
+                        : httpRequestMessageLocalVar.Content = new StringContent(JsonSerializer.Serialize(templateDefinitionUpdate, _jsonSerializerOptions));
 
                     List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
                     httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
@@ -5593,7 +6173,7 @@ namespace PDFGeneratorAPI.Client.Api
 
                         UpdateTemplateApiResponse apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/templates/{templateId}", requestedAtLocalVar, _jsonSerializerOptions);
 
-                        AfterUpdateTemplateDefaultImplementation(apiResponseLocalVar, templateId, templateDefinitionNew);
+                        AfterUpdateTemplateDefaultImplementation(apiResponseLocalVar, templateId, templateDefinitionUpdate);
 
                         Events.ExecuteOnUpdateTemplate(apiResponseLocalVar);
 
@@ -5607,7 +6187,7 @@ namespace PDFGeneratorAPI.Client.Api
             }
             catch(Exception e)
             {
-                OnErrorUpdateTemplateDefaultImplementation(e, "/templates/{templateId}", uriBuilderLocalVar.Path, templateId, templateDefinitionNew);
+                OnErrorUpdateTemplateDefaultImplementation(e, "/templates/{templateId}", uriBuilderLocalVar.Path, templateId, templateDefinitionUpdate);
                 Events.ExecuteOnErrorUpdateTemplate(e);
                 throw;
             }
@@ -5651,11 +6231,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 200 Ok
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject19? Ok()
+            public PDFGeneratorAPI.Client.Model.InlineObject18? Ok()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsOk
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject19>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject18>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5664,7 +6244,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryOk([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject19? result)
+            public bool TryOk([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject18? result)
             {
                 result = null;
 
@@ -5689,11 +6269,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5702,7 +6282,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5727,11 +6307,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5740,7 +6320,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5765,11 +6345,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5778,7 +6358,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5803,11 +6383,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5816,7 +6396,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5841,11 +6421,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5854,7 +6434,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -5879,11 +6459,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5892,7 +6472,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -5917,11 +6497,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5930,7 +6510,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -6063,14 +6643,7 @@ namespace PDFGeneratorAPI.Client.Api
                         ? httpRequestMessageLocalVar.Content = new StreamContent(stream)
                         : httpRequestMessageLocalVar.Content = new StringContent(JsonSerializer.Serialize(templateDefinitionNew, _jsonSerializerOptions));
 
-                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
                     httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
-
-                    BearerToken bearerTokenLocalVar1 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
-
-                    tokenBaseLocalVars.Add(bearerTokenLocalVar1);
-
-                    bearerTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar, "");
 
                     string[] contentTypes = new string[] {
                         "application/json"
@@ -6105,10 +6678,6 @@ namespace PDFGeneratorAPI.Client.Api
                         AfterValidateTemplateDefaultImplementation(apiResponseLocalVar, templateDefinitionNew);
 
                         Events.ExecuteOnValidateTemplate(apiResponseLocalVar);
-
-                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
-                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
-                                tokenBaseLocalVar.BeginRateLimit();
 
                         return apiResponseLocalVar;
                     }
@@ -6198,11 +6767,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 401 Unauthorized
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject24? Unauthorized()
+            public PDFGeneratorAPI.Client.Model.Error? Unauthorized()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject24>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -6211,7 +6780,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject24? result)
+            public bool TryUnauthorized([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -6236,11 +6805,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 402 PaymentRequired
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject25? PaymentRequired()
+            public PDFGeneratorAPI.Client.Model.Error? PaymentRequired()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsPaymentRequired
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject25>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -6249,7 +6818,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject25? result)
+            public bool TryPaymentRequired([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -6274,11 +6843,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 403 Forbidden
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject26? Forbidden()
+            public PDFGeneratorAPI.Client.Model.Error? Forbidden()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject26>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -6287,7 +6856,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject26? result)
+            public bool TryForbidden([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -6312,11 +6881,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject27? NotFound()
+            public PDFGeneratorAPI.Client.Model.Error? NotFound()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject27>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -6325,7 +6894,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject27? result)
+            public bool TryNotFound([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -6350,11 +6919,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject29? UnprocessableContent()
+            public PDFGeneratorAPI.Client.Model.ValidationError? UnprocessableContent()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject29>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.ValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -6363,7 +6932,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject29? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.ValidationError? result)
             {
                 result = null;
 
@@ -6388,11 +6957,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 429 TooManyRequests
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject30? TooManyRequests()
+            public PDFGeneratorAPI.Client.Model.Error? TooManyRequests()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject30>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -6401,7 +6970,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject30? result)
+            public bool TryTooManyRequests([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 
@@ -6426,11 +6995,11 @@ namespace PDFGeneratorAPI.Client.Api
             /// Deserializes the response if the response is 500 InternalServerError
             /// </summary>
             /// <returns></returns>
-            public PDFGeneratorAPI.Client.Model.InlineObject31? InternalServerError()
+            public PDFGeneratorAPI.Client.Model.Error? InternalServerError()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.InlineObject31>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -6439,7 +7008,7 @@ namespace PDFGeneratorAPI.Client.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.InlineObject31? result)
+            public bool TryInternalServerError([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
             {
                 result = null;
 

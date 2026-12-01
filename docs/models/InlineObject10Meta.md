@@ -4,10 +4,11 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Name** | **string** | File name with extension. Auto-generated if not provided in request. | [optional] 
-**DisplayName** | **string** | File name without extension. | [optional] 
-**Encoding** | **string** | Encoding of the response data. | [optional] 
-**ContentType** | **string** | Image content type. | [optional] 
+**Name** | **string** | Document name. This value is automatically generated if name attribute is not defined in request. | [optional] 
+**DisplayName** | **string** | Document name without the file extension. | [optional] 
+**Encoding** | **string** | Document encoding | [optional] 
+**ContentType** | **string** | Document content type. | [optional] 
+**PublicId** | **string** | Document public id | [optional] 
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 

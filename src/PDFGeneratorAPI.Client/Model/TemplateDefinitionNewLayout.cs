@@ -2,9 +2,9 @@
 /*
  * PDF Generator API
  *
- * # Introduction [PDF Generator API](https://pdfgeneratorapi.com) allows you easily generate transactional PDF documents and reduce the development and support costs by enabling your users to create and manage their document templates using a browser-based drag-and-drop document editor.  The PDF Generator API features a web API architecture, allowing you to code in the language of your choice. This API supports the JSON media type, and uses UTF-8 character encoding.  ## Base URL The base URL for all the API endpoints is `https://us1.pdfgeneratorapi.com/api/v4`  For example * `https://us1.pdfgeneratorapi.com/api/v4/templates` * `https://us1.pdfgeneratorapi.com/api/v4/workspaces` * `https://us1.pdfgeneratorapi.com/api/v4/templates/123123`  ## Editor PDF Generator API comes with a powerful drag & drop editor that allows to create any kind of document templates, from barcode labels to invoices, quotes and reports. You can find tutorials and videos from our [Support Portal](https://support.pdfgeneratorapi.com). * [Component specification](https://support.pdfgeneratorapi.com/en/category/components-1ffseaj/) * [Expression Language documentation](https://support.pdfgeneratorapi.com/en/category/expression-language-q203pa/) * [Frequently asked questions and answers](https://support.pdfgeneratorapi.com/en/category/qanda-1ov519d/)  ## Definitions  ### Organization Organization is a group of workspaces owned by your account.  ### Workspace Workspace contains templates. Each workspace has access to their own templates and organization default templates.  ### Master Workspace Master Workspace is the main/default workspace of your Organization. The Master Workspace identifier is the email you signed up with.  ### Default Template Default template is a template that is available for all workspaces by default. You can set the template access type under Page Setup. If template has \"Organization\" access then your users can use them from the \"New\" menu in the Editor.  ### Data Field Data Field is a placeholder for the specific data in your JSON data set. In this example JSON you can access the buyer name using Data Field `{paymentDetails::buyerName}`. The separator between depth levels is :: (two colons). When designing the template you don’t have to know every Data Field, our editor automatically extracts all the available fields from your data set and provides an easy way to insert them into the template. ``` {     \"documentNumber\": 1,     \"paymentDetails\": {         \"method\": \"Credit Card\",         \"buyerName\": \"John Smith\"     },     \"items\": [         {             \"id\": 1,             \"name\": \"Item one\"         }     ] } ```  ## Rate limiting Our API endpoints use IP-based rate limiting and allow you to make up to 2 requests per second and 60 requests per minute. If you make more requests, you will receive a response with HTTP code 429.  Response headers contain additional values:  | Header   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | X-RateLimit-Limit    | Maximum requests per minute                   | | X-RateLimit-Remaining    | The requests remaining in the current minute               | | Retry-After     | How many seconds you need to wait until you are allowed to make requests |  *  *  *  *  *  # Libraries and SDKs ## Postman Collection We have created a [Postman Collection](https://www.postman.com/pdfgeneratorapi/workspace/pdf-generator-api-public-workspace/overview) so you can easily test all the API endpoints without developing and code.   ## Client Libraries All our Client Libraries are auto-generated using [OpenAPI Generator](https://openapi-generator.tech/) which uses the OpenAPI v3 specification to automatically generate a client library in specific programming language.  * [PHP Client](https://github.com/pdfgeneratorapi/php-client) * [Java Client](https://github.com/pdfgeneratorapi/java-client) * [Ruby Client](https://github.com/pdfgeneratorapi/ruby-client) * [Python Client](https://github.com/pdfgeneratorapi/python-client) * [Javascript Client](https://github.com/pdfgeneratorapi/javascript-client)  We have validated the generated libraries, but let us know if you find any anomalies in the client code.  ## Model Context Protocol (MCP) Server Integrate document generation directly into your AI agents and LLM applications using our official Model Context Protocol (MCP) Server.  The MCP server provides a standardized interface that allows AI assistants (like Claude Desktop and other MCP-compatible clients) to securely interact with the PDF Generator API. With it, your AI applications can automatically fetch workspaces, retrieve templates, merge data, and generate PDF documents on the fly.  [Get PDF Generator API MCP Server](https://github.com/pdfgeneratorapi/mcp-server) *  *  *  *  *   # Authentication The PDF Generator API uses __JSON Web Tokens (JWT)__ to authenticate all API requests. These tokens offer a method to establish secure server-to-server authentication by transferring a compact JSON object with a signed payload of your account’s API Key and Secret. When authenticating to the PDF Generator API, a JWT should be generated uniquely by a __server-side application__ and included as a __Bearer Token__ in the header of each request.   <SecurityDefinitions />  ## Accessing your API Key and Secret You can find your __API Key__ and __API Secret__ from the __Account Settings__ page after you login to PDF Generator API [here](https://pdfgeneratorapi.com/login).  ## Creating a JWT JSON Web Tokens are composed of three sections: a header, a payload (containing a claim set), and a signature. The header and payload are JSON objects, which are serialized to UTF-8 bytes, then encoded using base64url encoding.  The JWT's header, payload, and signature are concatenated with periods (.). As a result, a JWT typically takes the following form: ``` {Base64url encoded header}.{Base64url encoded payload}.{Base64url encoded signature} ```  We recommend and support libraries provided on [jwt.io](https://jwt.io/). While other libraries can create JWT, these recommended libraries are the most robust.  ### Header Property `alg` defines which signing algorithm is being used. PDF Generator API users HS256. Property `typ` defines the type of token and it is always JWT. ``` {   \"alg\": \"HS256\",   \"typ\": \"JWT\" } ```  ### Payload The second part of the token is the payload, which contains the claims  or the pieces of information being passed about the user and any metadata required. It is mandatory to specify the following claims: * issuer (`iss`): Your API key * subject (`sub`): Workspace identifier * expiration time (`exp`): Timestamp (unix epoch time) until the token is valid. It is highly recommended to set the exp timestamp for a short period, i.e. a matter of seconds. This way, if a token is intercepted or shared, the token will only be valid for a short period of time.  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"exp\": 1586112639 } ```  ### Payload for Partners Our partners can send their unique identifier (provided by us) in JWT's partner_id claim. If the `partner_id` value is specified in the JWT, the organization making the request is automatically connected to the partner account. * Partner ID (`partner_id`): Unique identifier provide by PDF Generator API team  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"partner_id\": \"my-partner-identifier\",   \"exp\": 1586112639 } ```  ### Signature To create the signature part you have to take the encoded header, the encoded payload, a secret, the algorithm specified in the header, and sign that. The signature is used to verify the message wasn't changed along the way, and, in the case of tokens signed with a private key, it can also verify that the sender of the JWT is who it says it is. ``` HMACSHA256(     base64UrlEncode(header) + \".\" +     base64UrlEncode(payload),     API_SECRET) ```  ### Putting all together The output is three Base64-URL strings separated by dots. The following shows a JWT that has the previous header and payload encoded, and it is signed with a secret. ``` eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0.SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q  // Base64 encoded header: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 // Base64 encoded payload: eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0 // Signature: SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q ```  ## Temporary JWTs You can create a temporary token in [Account Settings](https://pdfgeneratorapi.com/account/organization) page after you login to PDF Generator API. The generated token uses your email address as the subject (`sub`) value and is valid for __15 minutes__. You can also use [jwt.io](https://jwt.io/) to generate test tokens for your API calls. These test tokens should never be used in production applications. *  *  *  *  *  # Error codes  | Code   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | 401    | Unauthorized                   | | 402    | Payment Required               | | 403    | Forbidden                      | | 404    | Not Found                      | | 422    | Unprocessable Entity           | | 429    | Too Many Requests              | | 500    | Internal Server Error          |  ## 401 Unauthorized | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Authentication failed: request expired                                  | | Authentication failed: workspace missing                                | | Authentication failed: key missing                                      | | Authentication failed: property 'iss' (issuer) missing in JWT           | | Authentication failed: property 'sub' (subject) missing in JWT          | | Authentication failed: property 'exp' (expiration time) missing in JWT  | | Authentication failed: incorrect signature                              |  ## 402 Payment Required | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Your account is suspended, please upgrade your account                  |  ## 403 Forbidden | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Your account has exceeded the monthly document generation limit.        | | Access not granted: You cannot delete master workspace via API          | | Access not granted: Template is not accessible by this organization     | | Your session has expired, please close and reopen the editor.           |  ## 404 Entity not found | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Entity not found                                                        | | Resource not found                                                      | | None of the templates is available for the workspace.                   |  ## 422 Unprocessable Entity | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Unable to parse JSON, please check formatting                           | | Required parameter missing                                              | | Required parameter missing: template definition not defined             | | Required parameter missing: template not defined                        |  ## 429 Too Many Requests | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | You can make up to 2 requests per second and 60 requests per minute.   |  *  *  *  *  * 
+ * # Introduction [PDF Generator API](https://pdfgeneratorapi.com) allows you easily generate transactional PDF documents and reduce the development and support costs by enabling your users to create and manage their document templates using a browser-based drag-and-drop document editor.  The PDF Generator API features a web API architecture, allowing you to code in the language of your choice. This API supports the JSON media type, and uses UTF-8 character encoding.  ## Base URL The base URL for all the API endpoints is `https://us1.pdfgeneratorapi.com/api/v4`  For example * `https://us1.pdfgeneratorapi.com/api/v4/templates` * `https://us1.pdfgeneratorapi.com/api/v4/workspaces` * `https://us1.pdfgeneratorapi.com/api/v4/templates/123123`  ## Editor PDF Generator API comes with a powerful drag & drop editor that allows to create any kind of document templates, from barcode labels to invoices, quotes and reports. You can find tutorials and videos from our [Support Portal](https://support.pdfgeneratorapi.com). * [Component specification](https://support.pdfgeneratorapi.com/en/category/components-1ffseaj/) * [Expression Language documentation](https://support.pdfgeneratorapi.com/en/category/expression-language-q203pa/) * [Frequently asked questions and answers](https://support.pdfgeneratorapi.com/en/category/qanda-1ov519d/)  ## Definitions  ### Organization Organization is a group of workspaces owned by your account.  ### Workspace Workspace contains templates. Each workspace has access to their own templates and organization default templates.  ### Master Workspace Master Workspace is the main/default workspace of your Organization. The Master Workspace identifier is the email you signed up with.  ### Default Template Default template is a template that is available for all workspaces by default. You can set the template access type under Page Setup. If template has \"Organization\" access then your users can use them from the \"New\" menu in the Editor.  ### Data Field Data Field is a placeholder for the specific data in your JSON data set. In this example JSON you can access the buyer name using Data Field `{paymentDetails::buyerName}`. The separator between depth levels is :: (two colons). When designing the template you don’t have to know every Data Field, our editor automatically extracts all the available fields from your data set and provides an easy way to insert them into the template. ``` {     \"documentNumber\": 1,     \"paymentDetails\": {         \"method\": \"Credit Card\",         \"buyerName\": \"John Smith\"     },     \"items\": [         {             \"id\": 1,             \"name\": \"Item one\"         }     ] } ```  ## Rate limiting Our API endpoints use IP-based rate limiting and allow you to make up to 2 requests per second and 60 requests per minute. If you make more requests, you will receive a response with HTTP code 429.  Response headers contain additional values:  | Header   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | X-RateLimit-Limit    | Maximum requests per minute                   | | X-RateLimit-Remaining    | The requests remaining in the current minute               | | Retry-After     | How many seconds you need to wait until you are allowed to make requests |  *  *  *  *  *  # Libraries and SDKs ## Postman Collection We have created a [Postman Collection](https://www.postman.com/pdfgeneratorapi/workspace/pdf-generator-api-public-workspace/overview) so you can easily test all the API endpoints without developing and code.   ## Client Libraries All our Client Libraries are auto-generated using [OpenAPI Generator](https://openapi-generator.tech/) which uses the OpenAPI v3 specification to automatically generate a client library in specific programming language.  * [PHP Client](https://github.com/pdfgeneratorapi/php-client) * [Java Client](https://github.com/pdfgeneratorapi/java-client) * [Ruby Client](https://github.com/pdfgeneratorapi/ruby-client) * [Python Client](https://github.com/pdfgeneratorapi/python-client) * [Javascript Client](https://github.com/pdfgeneratorapi/javascript-client)  We have validated the generated libraries, but let us know if you find any anomalies in the client code.  ## Model Context Protocol (MCP) Server Integrate document generation directly into your AI agents and LLM applications using our official Model Context Protocol (MCP) Server.  The MCP server provides a standardized interface that allows AI assistants (like Claude Desktop and other MCP-compatible clients) to securely interact with the PDF Generator API. With it, your AI applications can automatically fetch workspaces, retrieve templates, merge data, and generate PDF documents on the fly.  [Get PDF Generator API MCP Server](https://github.com/pdfgeneratorapi/mcp-server) *  *  *  *  *   # Authentication The PDF Generator API uses __JSON Web Tokens (JWT)__ to authenticate all API requests. These tokens offer a method to establish secure server-to-server authentication by transferring a compact JSON object with a signed payload of your account’s API Key and Secret. When authenticating to the PDF Generator API, a JWT should be generated uniquely by a __server-side application__ and included as a __Bearer Token__ in the header of each request.   <SecurityDefinitions />  ## Accessing your API Key and Secret You can find your __API Key__ and __API Secret__ from the __Account Settings__ page after you login to PDF Generator API [here](https://pdfgeneratorapi.com/login).  ## Creating a JWT JSON Web Tokens are composed of three sections: a header, a payload (containing a claim set), and a signature. The header and payload are JSON objects, which are serialized to UTF-8 bytes, then encoded using base64url encoding.  The JWT's header, payload, and signature are concatenated with periods (.). As a result, a JWT typically takes the following form: ``` {Base64url encoded header}.{Base64url encoded payload}.{Base64url encoded signature} ```  We recommend and support libraries provided on [jwt.io](https://jwt.io/). While other libraries can create JWT, these recommended libraries are the most robust.  ### Header Property `alg` defines which signing algorithm is being used. PDF Generator API users HS256. Property `typ` defines the type of token and it is always JWT. ``` {   \"alg\": \"HS256\",   \"typ\": \"JWT\" } ```  ### Payload The second part of the token is the payload, which contains the claims  or the pieces of information being passed about the user and any metadata required. It is mandatory to specify the following claims: * issuer (`iss`): Your API key * subject (`sub`): Workspace identifier * expiration time (`exp`): Timestamp (unix epoch time) until the token is valid. It is highly recommended to set the exp timestamp for a short period, i.e. a matter of seconds. This way, if a token is intercepted or shared, the token will only be valid for a short period of time.  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"exp\": 1586112639 } ```  ### Payload for Partners Our partners can send their unique identifier (provided by us) in JWT's partner_id claim. If the `partner_id` value is specified in the JWT, the organization making the request is automatically connected to the partner account. * Partner ID (`partner_id`): Unique identifier provide by PDF Generator API team  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"partner_id\": \"my-partner-identifier\",   \"exp\": 1586112639 } ```  ### Signature To create the signature part you have to take the encoded header, the encoded payload, a secret, the algorithm specified in the header, and sign that. The signature is used to verify the message wasn't changed along the way, and, in the case of tokens signed with a private key, it can also verify that the sender of the JWT is who it says it is. ``` HMACSHA256(     base64UrlEncode(header) + \".\" +     base64UrlEncode(payload),     API_SECRET) ```  ### Putting all together The output is three Base64-URL strings separated by dots. The following shows a JWT that has the previous header and payload encoded, and it is signed with a secret. ``` eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0.SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q  // Base64 encoded header: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 // Base64 encoded payload: eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0 // Signature: SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q ```  ## Temporary JWTs You can create a temporary token in [Account Settings](https://pdfgeneratorapi.com/account/organization) page after you login to PDF Generator API. The generated token uses your email address as the subject (`sub`) value and is valid for __15 minutes__. You can also use [jwt.io](https://jwt.io/) to generate test tokens for your API calls. These test tokens should never be used in production applications. *  *  *  *  *  # Error codes  Every error response is a JSON object with a `message` string. Request validation failures (422) also include an `errors` object keyed by the field that failed.  ```json {   \"message\": \"The identifier field is required.\",   \"errors\": {     \"identifier\": [\"The identifier field is required.\"]   } } ```  | Code   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | 400    | Bad Request                    | | 401    | Unauthorized                   | | 402    | Payment Required               | | 403    | Forbidden                      | | 404    | Not Found                      | | 405    | Method Not Allowed             | | 409    | Conflict                       | | 410    | Gone                           | | 422    | Unprocessable Entity           | | 429    | Too Many Requests              | | 500    | Internal Server Error          | | 503    | Service Unavailable            |  ## 401 Unauthorized | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Authentication failed: JWT Token missing.                                         | | Authentication failed: Malformed JWT Token.                                       | | Authentication failed: Expired JWT Token.                                         | | Authentication failed: Invalid workspace.                                         | | Authentication failed: Invalid organization.                                      | | Authentication failed: This application no longer has access to the workspace.   | | Authentication failed: The sub field is required. (also `iss` and `exp`)          |  ## 402 Payment Required | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Your account is suspended, please upgrade your account or contact support@pdfgeneratorapi.com. |  ## 403 Forbidden | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | You don't have permission to access this content. Please get in touch with your organization administrator to update your access permissions. | | This application was not granted permission for this request.                    | | Deleting own user is not allowed.                                                 | | Deleting organization owner is not allowed.                                       |  ## 404 Not Found | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Entity not found.                                                                 | | Route not found.                                                                  | | Workspace doesn’t have access to read the template.                               |  ## 422 Unprocessable Entity | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Unable to parse JSON, please check formatting.                                    | | Template id should be a numeric value.                                            | | The per page must be at least 1. (with `errors.per_page`)                         |  ## 429 Too Many Requests | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Per-second rate limit exceeded. Please slow down your requests.                   | | Per-minute rate limit exceeded. Please try again in a minute.                     | | Global per-second rate limit exceeded. Please slow down your requests.            | | Global per-minute rate limit exceeded. Please try again in a minute.              |  *  *  *  *  * 
  *
- * The version of the OpenAPI document: 4.0.31
+ * The version of the OpenAPI document: 4.0.36
  * Contact: support@pdfgeneratorapi.com
  * Generated by: https://github.com/openapitools/openapi-generator.git
  */
@@ -27,32 +27,32 @@ using PDFGeneratorAPI.Client.Client;
 namespace PDFGeneratorAPI.Client.Model
 {
     /// <summary>
-    /// Defines template layout (e.g page format, margins).
+    /// Defines template layout (e.g page format, margins). A layout needs a format, an orientation and margins with all four sides.
     /// </summary>
     public partial class TemplateDefinitionNewLayout : IValidatableObject
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="TemplateDefinitionNewLayout" /> class.
         /// </summary>
-        /// <param name="format">Defines template page size (default to FormatEnum.A4)</param>
-        /// <param name="width">Page width in units</param>
-        /// <param name="height">Page height in units</param>
-        /// <param name="unit">Measure unit (default to UnitEnum.Cm)</param>
+        /// <param name="format">Defines template page size. For any other size, use custom with width and height.</param>
         /// <param name="orientation">Page orientation</param>
-        /// <param name="rotation">Page rotation in degrees</param>
         /// <param name="margins">margins</param>
+        /// <param name="width">Page width in units. Left out, it is the format&#39;s width; send it with a custom format.</param>
+        /// <param name="height">Page height in units. Left out, it is the format&#39;s height; send it with a custom format.</param>
+        /// <param name="unit">Measure unit (default to UnitEnum.Cm)</param>
+        /// <param name="rotation">Page rotation in degrees</param>
         /// <param name="repeatLayout">repeatLayout</param>
         /// <param name="emptyLabels">Specifies how many blank lables to add to sheet label. (default to 0)</param>
         [JsonConstructor]
-        public TemplateDefinitionNewLayout(Option<FormatEnum?> format = default, Option<decimal?> width = default, Option<decimal?> height = default, Option<UnitEnum?> unit = default, Option<OrientationEnum?> orientation = default, Option<RotationEnum?> rotation = default, Option<TemplateDefinitionNewLayoutMargins?> margins = default, Option<TemplateDefinitionNewLayoutRepeatLayout?> repeatLayout = default, Option<int?> emptyLabels = default)
+        public TemplateDefinitionNewLayout(FormatEnum format, OrientationEnum orientation, TemplateDefinitionNewLayoutMargins margins, Option<decimal?> width = default, Option<decimal?> height = default, Option<UnitEnum?> unit = default, Option<RotationEnum?> rotation = default, Option<TemplateDefinitionNewLayoutRepeatLayout?> repeatLayout = default, Option<int?> emptyLabels = default)
         {
-            FormatOption = format;
+            Format = format;
+            Orientation = orientation;
+            Margins = margins;
             WidthOption = width;
             HeightOption = height;
             UnitOption = unit;
-            OrientationOption = orientation;
             RotationOption = rotation;
-            MarginsOption = margins;
             RepeatLayoutOption = repeatLayout;
             EmptyLabelsOption = emptyLabels;
             OnCreated();
@@ -61,25 +61,45 @@ namespace PDFGeneratorAPI.Client.Model
         partial void OnCreated();
 
         /// <summary>
-        /// Defines template page size
+        /// Defines template page size. For any other size, use custom with width and height.
         /// </summary>
-        /// <value>Defines template page size</value>
+        /// <value>Defines template page size. For any other size, use custom with width and height.</value>
         public enum FormatEnum
         {
             /// <summary>
+            /// Enum A2 for value: A2
+            /// </summary>
+            A2 = 1,
+
+            /// <summary>
+            /// Enum A3 for value: A3
+            /// </summary>
+            A3 = 2,
+
+            /// <summary>
             /// Enum A4 for value: A4
             /// </summary>
-            A4 = 1,
+            A4 = 3,
+
+            /// <summary>
+            /// Enum A5 for value: A5
+            /// </summary>
+            A5 = 4,
 
             /// <summary>
             /// Enum Letter for value: letter
             /// </summary>
-            Letter = 2,
+            Letter = 5,
 
             /// <summary>
             /// Enum Custom for value: custom
             /// </summary>
-            Custom = 3
+            Custom = 6,
+
+            /// <summary>
+            /// Enum Label for value: label
+            /// </summary>
+            Label = 7
         }
 
         /// <summary>
@@ -90,14 +110,26 @@ namespace PDFGeneratorAPI.Client.Model
         /// <exception cref="NotImplementedException"></exception>
         public static FormatEnum FormatEnumFromString(string value)
         {
+            if (value.Equals("A2"))
+                return FormatEnum.A2;
+
+            if (value.Equals("A3"))
+                return FormatEnum.A3;
+
             if (value.Equals("A4"))
                 return FormatEnum.A4;
+
+            if (value.Equals("A5"))
+                return FormatEnum.A5;
 
             if (value.Equals("letter"))
                 return FormatEnum.Letter;
 
             if (value.Equals("custom"))
                 return FormatEnum.Custom;
+
+            if (value.Equals("label"))
+                return FormatEnum.Label;
 
             throw new NotImplementedException($"Could not convert value to type FormatEnum: '{value}'");
         }
@@ -109,14 +141,26 @@ namespace PDFGeneratorAPI.Client.Model
         /// <returns></returns>
         public static FormatEnum? FormatEnumFromStringOrDefault(string value)
         {
+            if (value.Equals("A2"))
+                return FormatEnum.A2;
+
+            if (value.Equals("A3"))
+                return FormatEnum.A3;
+
             if (value.Equals("A4"))
                 return FormatEnum.A4;
+
+            if (value.Equals("A5"))
+                return FormatEnum.A5;
 
             if (value.Equals("letter"))
                 return FormatEnum.Letter;
 
             if (value.Equals("custom"))
                 return FormatEnum.Custom;
+
+            if (value.Equals("label"))
+                return FormatEnum.Label;
 
             return null;
         }
@@ -127,10 +171,19 @@ namespace PDFGeneratorAPI.Client.Model
         /// <param name="value"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public static string FormatEnumToJsonValue(FormatEnum? value)
+        public static string FormatEnumToJsonValue(FormatEnum value)
         {
+            if (value == FormatEnum.A2)
+                return "A2";
+
+            if (value == FormatEnum.A3)
+                return "A3";
+
             if (value == FormatEnum.A4)
                 return "A4";
+
+            if (value == FormatEnum.A5)
+                return "A5";
 
             if (value == FormatEnum.Letter)
                 return "letter";
@@ -138,23 +191,94 @@ namespace PDFGeneratorAPI.Client.Model
             if (value == FormatEnum.Custom)
                 return "custom";
 
+            if (value == FormatEnum.Label)
+                return "label";
+
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }
 
         /// <summary>
-        /// Used to track the state of Format
+        /// Defines template page size. For any other size, use custom with width and height.
         /// </summary>
-        [JsonIgnore]
-        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<FormatEnum?> FormatOption { get; private set; }
-
-        /// <summary>
-        /// Defines template page size
-        /// </summary>
-        /// <value>Defines template page size</value>
+        /// <value>Defines template page size. For any other size, use custom with width and height.</value>
         /* <example>A4</example> */
         [JsonPropertyName("format")]
-        public FormatEnum? Format { get { return this.FormatOption; } set { this.FormatOption = new(value); } }
+        public FormatEnum Format { get; set; }
+
+        /// <summary>
+        /// Page orientation
+        /// </summary>
+        /// <value>Page orientation</value>
+        public enum OrientationEnum
+        {
+            /// <summary>
+            /// Enum Portrait for value: portrait
+            /// </summary>
+            Portrait = 1,
+
+            /// <summary>
+            /// Enum Landscape for value: landscape
+            /// </summary>
+            Landscape = 2
+        }
+
+        /// <summary>
+        /// Returns a <see cref="OrientationEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static OrientationEnum OrientationEnumFromString(string value)
+        {
+            if (value.Equals("portrait"))
+                return OrientationEnum.Portrait;
+
+            if (value.Equals("landscape"))
+                return OrientationEnum.Landscape;
+
+            throw new NotImplementedException($"Could not convert value to type OrientationEnum: '{value}'");
+        }
+
+        /// <summary>
+        /// Returns a <see cref="OrientationEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public static OrientationEnum? OrientationEnumFromStringOrDefault(string value)
+        {
+            if (value.Equals("portrait"))
+                return OrientationEnum.Portrait;
+
+            if (value.Equals("landscape"))
+                return OrientationEnum.Landscape;
+
+            return null;
+        }
+
+        /// <summary>
+        /// Converts the <see cref="OrientationEnum"/> to the json value
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static string OrientationEnumToJsonValue(OrientationEnum value)
+        {
+            if (value == OrientationEnum.Portrait)
+                return "portrait";
+
+            if (value == OrientationEnum.Landscape)
+                return "landscape";
+
+            throw new NotImplementedException($"Value could not be handled: '{value}'");
+        }
+
+        /// <summary>
+        /// Page orientation
+        /// </summary>
+        /// <value>Page orientation</value>
+        /* <example>portrait</example> */
+        [JsonPropertyName("orientation")]
+        public OrientationEnum Orientation { get; set; }
 
         /// <summary>
         /// Measure unit
@@ -237,88 +361,6 @@ namespace PDFGeneratorAPI.Client.Model
         /* <example>cm</example> */
         [JsonPropertyName("unit")]
         public UnitEnum? Unit { get { return this.UnitOption; } set { this.UnitOption = new(value); } }
-
-        /// <summary>
-        /// Page orientation
-        /// </summary>
-        /// <value>Page orientation</value>
-        public enum OrientationEnum
-        {
-            /// <summary>
-            /// Enum Portrait for value: portrait
-            /// </summary>
-            Portrait = 1,
-
-            /// <summary>
-            /// Enum Landscape for value: landscape
-            /// </summary>
-            Landscape = 2
-        }
-
-        /// <summary>
-        /// Returns a <see cref="OrientationEnum"/>
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public static OrientationEnum OrientationEnumFromString(string value)
-        {
-            if (value.Equals("portrait"))
-                return OrientationEnum.Portrait;
-
-            if (value.Equals("landscape"))
-                return OrientationEnum.Landscape;
-
-            throw new NotImplementedException($"Could not convert value to type OrientationEnum: '{value}'");
-        }
-
-        /// <summary>
-        /// Returns a <see cref="OrientationEnum"/>
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
-        public static OrientationEnum? OrientationEnumFromStringOrDefault(string value)
-        {
-            if (value.Equals("portrait"))
-                return OrientationEnum.Portrait;
-
-            if (value.Equals("landscape"))
-                return OrientationEnum.Landscape;
-
-            return null;
-        }
-
-        /// <summary>
-        /// Converts the <see cref="OrientationEnum"/> to the json value
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public static string OrientationEnumToJsonValue(OrientationEnum? value)
-        {
-            if (value == OrientationEnum.Portrait)
-                return "portrait";
-
-            if (value == OrientationEnum.Landscape)
-                return "landscape";
-
-            throw new NotImplementedException($"Value could not be handled: '{value}'");
-        }
-
-        /// <summary>
-        /// Used to track the state of Orientation
-        /// </summary>
-        [JsonIgnore]
-        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<OrientationEnum?> OrientationOption { get; private set; }
-
-        /// <summary>
-        /// Page orientation
-        /// </summary>
-        /// <value>Page orientation</value>
-        /* <example>portrait</example> */
-        [JsonPropertyName("orientation")]
-        public OrientationEnum? Orientation { get { return this.OrientationOption; } set { this.OrientationOption = new(value); } }
 
         /// <summary>
         /// Page rotation in degrees
@@ -418,6 +460,12 @@ namespace PDFGeneratorAPI.Client.Model
         public RotationEnum? Rotation { get { return this.RotationOption; } set { this.RotationOption = new(value); } }
 
         /// <summary>
+        /// Gets or Sets Margins
+        /// </summary>
+        [JsonPropertyName("margins")]
+        public TemplateDefinitionNewLayoutMargins Margins { get; set; }
+
+        /// <summary>
         /// Used to track the state of Width
         /// </summary>
         [JsonIgnore]
@@ -425,9 +473,9 @@ namespace PDFGeneratorAPI.Client.Model
         public Option<decimal?> WidthOption { get; private set; }
 
         /// <summary>
-        /// Page width in units
+        /// Page width in units. Left out, it is the format&#39;s width; send it with a custom format.
         /// </summary>
-        /// <value>Page width in units</value>
+        /// <value>Page width in units. Left out, it is the format&#39;s width; send it with a custom format.</value>
         /* <example>21</example> */
         [JsonPropertyName("width")]
         public decimal? Width { get { return this.WidthOption; } set { this.WidthOption = new(value); } }
@@ -440,25 +488,12 @@ namespace PDFGeneratorAPI.Client.Model
         public Option<decimal?> HeightOption { get; private set; }
 
         /// <summary>
-        /// Page height in units
+        /// Page height in units. Left out, it is the format&#39;s height; send it with a custom format.
         /// </summary>
-        /// <value>Page height in units</value>
+        /// <value>Page height in units. Left out, it is the format&#39;s height; send it with a custom format.</value>
         /* <example>29.7</example> */
         [JsonPropertyName("height")]
         public decimal? Height { get { return this.HeightOption; } set { this.HeightOption = new(value); } }
-
-        /// <summary>
-        /// Used to track the state of Margins
-        /// </summary>
-        [JsonIgnore]
-        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<TemplateDefinitionNewLayoutMargins?> MarginsOption { get; private set; }
-
-        /// <summary>
-        /// Gets or Sets Margins
-        /// </summary>
-        [JsonPropertyName("margins")]
-        public TemplateDefinitionNewLayoutMargins? Margins { get { return this.MarginsOption; } set { this.MarginsOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of RepeatLayout
@@ -497,12 +532,12 @@ namespace PDFGeneratorAPI.Client.Model
             StringBuilder sb = new StringBuilder();
             sb.Append("class TemplateDefinitionNewLayout {\n");
             sb.Append("  Format: ").Append(Format).Append("\n");
+            sb.Append("  Orientation: ").Append(Orientation).Append("\n");
+            sb.Append("  Margins: ").Append(Margins).Append("\n");
             sb.Append("  Width: ").Append(Width).Append("\n");
             sb.Append("  Height: ").Append(Height).Append("\n");
             sb.Append("  Unit: ").Append(Unit).Append("\n");
-            sb.Append("  Orientation: ").Append(Orientation).Append("\n");
             sb.Append("  Rotation: ").Append(Rotation).Append("\n");
-            sb.Append("  Margins: ").Append(Margins).Append("\n");
             sb.Append("  RepeatLayout: ").Append(RepeatLayout).Append("\n");
             sb.Append("  EmptyLabels: ").Append(EmptyLabels).Append("\n");
             sb.Append("}\n");
@@ -543,12 +578,12 @@ namespace PDFGeneratorAPI.Client.Model
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
             Option<TemplateDefinitionNewLayout.FormatEnum?> format = default;
+            Option<TemplateDefinitionNewLayout.OrientationEnum?> orientation = default;
+            Option<TemplateDefinitionNewLayoutMargins?> margins = default;
             Option<decimal?> width = default;
             Option<decimal?> height = default;
             Option<TemplateDefinitionNewLayout.UnitEnum?> unit = default;
-            Option<TemplateDefinitionNewLayout.OrientationEnum?> orientation = default;
             Option<TemplateDefinitionNewLayout.RotationEnum?> rotation = default;
-            Option<TemplateDefinitionNewLayoutMargins?> margins = default;
             Option<TemplateDefinitionNewLayoutRepeatLayout?> repeatLayout = default;
             Option<int?> emptyLabels = default;
 
@@ -572,6 +607,14 @@ namespace PDFGeneratorAPI.Client.Model
                             if (formatRawValue != null)
                                 format = new Option<TemplateDefinitionNewLayout.FormatEnum?>(TemplateDefinitionNewLayout.FormatEnumFromStringOrDefault(formatRawValue));
                             break;
+                        case "orientation":
+                            string? orientationRawValue = utf8JsonReader.GetString();
+                            if (orientationRawValue != null)
+                                orientation = new Option<TemplateDefinitionNewLayout.OrientationEnum?>(TemplateDefinitionNewLayout.OrientationEnumFromStringOrDefault(orientationRawValue));
+                            break;
+                        case "margins":
+                            margins = new Option<TemplateDefinitionNewLayoutMargins?>(JsonSerializer.Deserialize<TemplateDefinitionNewLayoutMargins>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         case "width":
                             width = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
@@ -583,16 +626,8 @@ namespace PDFGeneratorAPI.Client.Model
                             if (unitRawValue != null)
                                 unit = new Option<TemplateDefinitionNewLayout.UnitEnum?>(TemplateDefinitionNewLayout.UnitEnumFromStringOrDefault(unitRawValue));
                             break;
-                        case "orientation":
-                            string? orientationRawValue = utf8JsonReader.GetString();
-                            if (orientationRawValue != null)
-                                orientation = new Option<TemplateDefinitionNewLayout.OrientationEnum?>(TemplateDefinitionNewLayout.OrientationEnumFromStringOrDefault(orientationRawValue));
-                            break;
                         case "rotation":
                             rotation = new Option<TemplateDefinitionNewLayout.RotationEnum?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (TemplateDefinitionNewLayout.RotationEnum?)null : (TemplateDefinitionNewLayout.RotationEnum)utf8JsonReader.GetInt32());
-                            break;
-                        case "margins":
-                            margins = new Option<TemplateDefinitionNewLayoutMargins?>(JsonSerializer.Deserialize<TemplateDefinitionNewLayoutMargins>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "repeatLayout":
                             repeatLayout = new Option<TemplateDefinitionNewLayoutRepeatLayout?>(JsonSerializer.Deserialize<TemplateDefinitionNewLayoutRepeatLayout>(ref utf8JsonReader, jsonSerializerOptions));
@@ -606,8 +641,23 @@ namespace PDFGeneratorAPI.Client.Model
                 }
             }
 
+            if (!format.IsSet)
+                throw new ArgumentException("Property is required for class TemplateDefinitionNewLayout.", nameof(format));
+
+            if (!orientation.IsSet)
+                throw new ArgumentException("Property is required for class TemplateDefinitionNewLayout.", nameof(orientation));
+
+            if (!margins.IsSet)
+                throw new ArgumentException("Property is required for class TemplateDefinitionNewLayout.", nameof(margins));
+
             if (format.IsSet && format.Value == null)
                 throw new ArgumentNullException(nameof(format), "Property is not nullable for class TemplateDefinitionNewLayout.");
+
+            if (orientation.IsSet && orientation.Value == null)
+                throw new ArgumentNullException(nameof(orientation), "Property is not nullable for class TemplateDefinitionNewLayout.");
+
+            if (margins.IsSet && margins.Value == null)
+                throw new ArgumentNullException(nameof(margins), "Property is not nullable for class TemplateDefinitionNewLayout.");
 
             if (width.IsSet && width.Value == null)
                 throw new ArgumentNullException(nameof(width), "Property is not nullable for class TemplateDefinitionNewLayout.");
@@ -618,19 +668,13 @@ namespace PDFGeneratorAPI.Client.Model
             if (unit.IsSet && unit.Value == null)
                 throw new ArgumentNullException(nameof(unit), "Property is not nullable for class TemplateDefinitionNewLayout.");
 
-            if (orientation.IsSet && orientation.Value == null)
-                throw new ArgumentNullException(nameof(orientation), "Property is not nullable for class TemplateDefinitionNewLayout.");
-
             if (rotation.IsSet && rotation.Value == null)
                 throw new ArgumentNullException(nameof(rotation), "Property is not nullable for class TemplateDefinitionNewLayout.");
-
-            if (margins.IsSet && margins.Value == null)
-                throw new ArgumentNullException(nameof(margins), "Property is not nullable for class TemplateDefinitionNewLayout.");
 
             if (emptyLabels.IsSet && emptyLabels.Value == null)
                 throw new ArgumentNullException(nameof(emptyLabels), "Property is not nullable for class TemplateDefinitionNewLayout.");
 
-            return new TemplateDefinitionNewLayout(format, width, height, unit, orientation, rotation, margins, repeatLayout, emptyLabels);
+            return new TemplateDefinitionNewLayout(format.Value!.Value!, orientation.Value!.Value!, margins.Value!, width, height, unit, rotation, repeatLayout, emptyLabels);
         }
 
         /// <summary>
@@ -657,11 +701,15 @@ namespace PDFGeneratorAPI.Client.Model
         /// <exception cref="NotImplementedException"></exception>
         public void WriteProperties(Utf8JsonWriter writer, TemplateDefinitionNewLayout templateDefinitionNewLayout, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (templateDefinitionNewLayout.MarginsOption.IsSet && templateDefinitionNewLayout.Margins == null)
+            if (templateDefinitionNewLayout.Margins == null)
                 throw new ArgumentNullException(nameof(templateDefinitionNewLayout.Margins), "Property is required for class TemplateDefinitionNewLayout.");
 
-            var formatRawValue = TemplateDefinitionNewLayout.FormatEnumToJsonValue(templateDefinitionNewLayout.FormatOption.Value!.Value);
+            var formatRawValue = TemplateDefinitionNewLayout.FormatEnumToJsonValue(templateDefinitionNewLayout.Format);
             writer.WriteString("format", formatRawValue);
+            var orientationRawValue = TemplateDefinitionNewLayout.OrientationEnumToJsonValue(templateDefinitionNewLayout.Orientation);
+            writer.WriteString("orientation", orientationRawValue);
+            writer.WritePropertyName("margins");
+            JsonSerializer.Serialize(writer, templateDefinitionNewLayout.Margins, jsonSerializerOptions);
             if (templateDefinitionNewLayout.WidthOption.IsSet)
                 writer.WriteNumber("width", templateDefinitionNewLayout.WidthOption.Value!.Value);
 
@@ -670,16 +718,9 @@ namespace PDFGeneratorAPI.Client.Model
 
             var unitRawValue = TemplateDefinitionNewLayout.UnitEnumToJsonValue(templateDefinitionNewLayout.UnitOption.Value!.Value);
             writer.WriteString("unit", unitRawValue);
-            var orientationRawValue = TemplateDefinitionNewLayout.OrientationEnumToJsonValue(templateDefinitionNewLayout.OrientationOption.Value!.Value);
-            writer.WriteString("orientation", orientationRawValue);
             if (templateDefinitionNewLayout.RotationOption.IsSet)
                 writer.WriteNumber("rotation", TemplateDefinitionNewLayout.RotationEnumToJsonValue(templateDefinitionNewLayout.RotationOption.Value!.Value));
 
-            if (templateDefinitionNewLayout.MarginsOption.IsSet)
-            {
-                writer.WritePropertyName("margins");
-                JsonSerializer.Serialize(writer, templateDefinitionNewLayout.Margins, jsonSerializerOptions);
-            }
             if (templateDefinitionNewLayout.RepeatLayoutOption.IsSet)
                 if (templateDefinitionNewLayout.RepeatLayoutOption.Value != null)
                 {

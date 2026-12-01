@@ -4,8 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**JobId** | **string** | UUID of the async job. | [optional] 
-**Status** | **string** | Status of the async job. | [optional] 
+**Response** | [**Dictionary&lt;string, InlineObject13ResponseValue&gt;**](InlineObject13ResponseValue.md) | Form fields extracted from the PDF document | [optional] 
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 

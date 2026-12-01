@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **CreatedAt** | **string** | Timestamp when the template was created | [optional] 
 **UpdatedAt** | **string** | Timestamp when the template was updated | [optional] 
 **Tags** | **List&lt;string&gt;** | A list of tags assigned to a template | [optional] 
+**IsDraft** | **bool** | True if the template is a draft | [optional] 
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 

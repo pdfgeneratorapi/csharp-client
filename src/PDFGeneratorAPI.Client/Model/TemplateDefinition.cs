@@ -2,9 +2,9 @@
 /*
  * PDF Generator API
  *
- * # Introduction [PDF Generator API](https://pdfgeneratorapi.com) allows you easily generate transactional PDF documents and reduce the development and support costs by enabling your users to create and manage their document templates using a browser-based drag-and-drop document editor.  The PDF Generator API features a web API architecture, allowing you to code in the language of your choice. This API supports the JSON media type, and uses UTF-8 character encoding.  ## Base URL The base URL for all the API endpoints is `https://us1.pdfgeneratorapi.com/api/v4`  For example * `https://us1.pdfgeneratorapi.com/api/v4/templates` * `https://us1.pdfgeneratorapi.com/api/v4/workspaces` * `https://us1.pdfgeneratorapi.com/api/v4/templates/123123`  ## Editor PDF Generator API comes with a powerful drag & drop editor that allows to create any kind of document templates, from barcode labels to invoices, quotes and reports. You can find tutorials and videos from our [Support Portal](https://support.pdfgeneratorapi.com). * [Component specification](https://support.pdfgeneratorapi.com/en/category/components-1ffseaj/) * [Expression Language documentation](https://support.pdfgeneratorapi.com/en/category/expression-language-q203pa/) * [Frequently asked questions and answers](https://support.pdfgeneratorapi.com/en/category/qanda-1ov519d/)  ## Definitions  ### Organization Organization is a group of workspaces owned by your account.  ### Workspace Workspace contains templates. Each workspace has access to their own templates and organization default templates.  ### Master Workspace Master Workspace is the main/default workspace of your Organization. The Master Workspace identifier is the email you signed up with.  ### Default Template Default template is a template that is available for all workspaces by default. You can set the template access type under Page Setup. If template has \"Organization\" access then your users can use them from the \"New\" menu in the Editor.  ### Data Field Data Field is a placeholder for the specific data in your JSON data set. In this example JSON you can access the buyer name using Data Field `{paymentDetails::buyerName}`. The separator between depth levels is :: (two colons). When designing the template you don’t have to know every Data Field, our editor automatically extracts all the available fields from your data set and provides an easy way to insert them into the template. ``` {     \"documentNumber\": 1,     \"paymentDetails\": {         \"method\": \"Credit Card\",         \"buyerName\": \"John Smith\"     },     \"items\": [         {             \"id\": 1,             \"name\": \"Item one\"         }     ] } ```  ## Rate limiting Our API endpoints use IP-based rate limiting and allow you to make up to 2 requests per second and 60 requests per minute. If you make more requests, you will receive a response with HTTP code 429.  Response headers contain additional values:  | Header   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | X-RateLimit-Limit    | Maximum requests per minute                   | | X-RateLimit-Remaining    | The requests remaining in the current minute               | | Retry-After     | How many seconds you need to wait until you are allowed to make requests |  *  *  *  *  *  # Libraries and SDKs ## Postman Collection We have created a [Postman Collection](https://www.postman.com/pdfgeneratorapi/workspace/pdf-generator-api-public-workspace/overview) so you can easily test all the API endpoints without developing and code.   ## Client Libraries All our Client Libraries are auto-generated using [OpenAPI Generator](https://openapi-generator.tech/) which uses the OpenAPI v3 specification to automatically generate a client library in specific programming language.  * [PHP Client](https://github.com/pdfgeneratorapi/php-client) * [Java Client](https://github.com/pdfgeneratorapi/java-client) * [Ruby Client](https://github.com/pdfgeneratorapi/ruby-client) * [Python Client](https://github.com/pdfgeneratorapi/python-client) * [Javascript Client](https://github.com/pdfgeneratorapi/javascript-client)  We have validated the generated libraries, but let us know if you find any anomalies in the client code.  ## Model Context Protocol (MCP) Server Integrate document generation directly into your AI agents and LLM applications using our official Model Context Protocol (MCP) Server.  The MCP server provides a standardized interface that allows AI assistants (like Claude Desktop and other MCP-compatible clients) to securely interact with the PDF Generator API. With it, your AI applications can automatically fetch workspaces, retrieve templates, merge data, and generate PDF documents on the fly.  [Get PDF Generator API MCP Server](https://github.com/pdfgeneratorapi/mcp-server) *  *  *  *  *   # Authentication The PDF Generator API uses __JSON Web Tokens (JWT)__ to authenticate all API requests. These tokens offer a method to establish secure server-to-server authentication by transferring a compact JSON object with a signed payload of your account’s API Key and Secret. When authenticating to the PDF Generator API, a JWT should be generated uniquely by a __server-side application__ and included as a __Bearer Token__ in the header of each request.   <SecurityDefinitions />  ## Accessing your API Key and Secret You can find your __API Key__ and __API Secret__ from the __Account Settings__ page after you login to PDF Generator API [here](https://pdfgeneratorapi.com/login).  ## Creating a JWT JSON Web Tokens are composed of three sections: a header, a payload (containing a claim set), and a signature. The header and payload are JSON objects, which are serialized to UTF-8 bytes, then encoded using base64url encoding.  The JWT's header, payload, and signature are concatenated with periods (.). As a result, a JWT typically takes the following form: ``` {Base64url encoded header}.{Base64url encoded payload}.{Base64url encoded signature} ```  We recommend and support libraries provided on [jwt.io](https://jwt.io/). While other libraries can create JWT, these recommended libraries are the most robust.  ### Header Property `alg` defines which signing algorithm is being used. PDF Generator API users HS256. Property `typ` defines the type of token and it is always JWT. ``` {   \"alg\": \"HS256\",   \"typ\": \"JWT\" } ```  ### Payload The second part of the token is the payload, which contains the claims  or the pieces of information being passed about the user and any metadata required. It is mandatory to specify the following claims: * issuer (`iss`): Your API key * subject (`sub`): Workspace identifier * expiration time (`exp`): Timestamp (unix epoch time) until the token is valid. It is highly recommended to set the exp timestamp for a short period, i.e. a matter of seconds. This way, if a token is intercepted or shared, the token will only be valid for a short period of time.  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"exp\": 1586112639 } ```  ### Payload for Partners Our partners can send their unique identifier (provided by us) in JWT's partner_id claim. If the `partner_id` value is specified in the JWT, the organization making the request is automatically connected to the partner account. * Partner ID (`partner_id`): Unique identifier provide by PDF Generator API team  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"partner_id\": \"my-partner-identifier\",   \"exp\": 1586112639 } ```  ### Signature To create the signature part you have to take the encoded header, the encoded payload, a secret, the algorithm specified in the header, and sign that. The signature is used to verify the message wasn't changed along the way, and, in the case of tokens signed with a private key, it can also verify that the sender of the JWT is who it says it is. ``` HMACSHA256(     base64UrlEncode(header) + \".\" +     base64UrlEncode(payload),     API_SECRET) ```  ### Putting all together The output is three Base64-URL strings separated by dots. The following shows a JWT that has the previous header and payload encoded, and it is signed with a secret. ``` eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0.SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q  // Base64 encoded header: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 // Base64 encoded payload: eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0 // Signature: SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q ```  ## Temporary JWTs You can create a temporary token in [Account Settings](https://pdfgeneratorapi.com/account/organization) page after you login to PDF Generator API. The generated token uses your email address as the subject (`sub`) value and is valid for __15 minutes__. You can also use [jwt.io](https://jwt.io/) to generate test tokens for your API calls. These test tokens should never be used in production applications. *  *  *  *  *  # Error codes  | Code   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | 401    | Unauthorized                   | | 402    | Payment Required               | | 403    | Forbidden                      | | 404    | Not Found                      | | 422    | Unprocessable Entity           | | 429    | Too Many Requests              | | 500    | Internal Server Error          |  ## 401 Unauthorized | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Authentication failed: request expired                                  | | Authentication failed: workspace missing                                | | Authentication failed: key missing                                      | | Authentication failed: property 'iss' (issuer) missing in JWT           | | Authentication failed: property 'sub' (subject) missing in JWT          | | Authentication failed: property 'exp' (expiration time) missing in JWT  | | Authentication failed: incorrect signature                              |  ## 402 Payment Required | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Your account is suspended, please upgrade your account                  |  ## 403 Forbidden | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Your account has exceeded the monthly document generation limit.        | | Access not granted: You cannot delete master workspace via API          | | Access not granted: Template is not accessible by this organization     | | Your session has expired, please close and reopen the editor.           |  ## 404 Entity not found | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Entity not found                                                        | | Resource not found                                                      | | None of the templates is available for the workspace.                   |  ## 422 Unprocessable Entity | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Unable to parse JSON, please check formatting                           | | Required parameter missing                                              | | Required parameter missing: template definition not defined             | | Required parameter missing: template not defined                        |  ## 429 Too Many Requests | Description                                                             | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | You can make up to 2 requests per second and 60 requests per minute.   |  *  *  *  *  * 
+ * # Introduction [PDF Generator API](https://pdfgeneratorapi.com) allows you easily generate transactional PDF documents and reduce the development and support costs by enabling your users to create and manage their document templates using a browser-based drag-and-drop document editor.  The PDF Generator API features a web API architecture, allowing you to code in the language of your choice. This API supports the JSON media type, and uses UTF-8 character encoding.  ## Base URL The base URL for all the API endpoints is `https://us1.pdfgeneratorapi.com/api/v4`  For example * `https://us1.pdfgeneratorapi.com/api/v4/templates` * `https://us1.pdfgeneratorapi.com/api/v4/workspaces` * `https://us1.pdfgeneratorapi.com/api/v4/templates/123123`  ## Editor PDF Generator API comes with a powerful drag & drop editor that allows to create any kind of document templates, from barcode labels to invoices, quotes and reports. You can find tutorials and videos from our [Support Portal](https://support.pdfgeneratorapi.com). * [Component specification](https://support.pdfgeneratorapi.com/en/category/components-1ffseaj/) * [Expression Language documentation](https://support.pdfgeneratorapi.com/en/category/expression-language-q203pa/) * [Frequently asked questions and answers](https://support.pdfgeneratorapi.com/en/category/qanda-1ov519d/)  ## Definitions  ### Organization Organization is a group of workspaces owned by your account.  ### Workspace Workspace contains templates. Each workspace has access to their own templates and organization default templates.  ### Master Workspace Master Workspace is the main/default workspace of your Organization. The Master Workspace identifier is the email you signed up with.  ### Default Template Default template is a template that is available for all workspaces by default. You can set the template access type under Page Setup. If template has \"Organization\" access then your users can use them from the \"New\" menu in the Editor.  ### Data Field Data Field is a placeholder for the specific data in your JSON data set. In this example JSON you can access the buyer name using Data Field `{paymentDetails::buyerName}`. The separator between depth levels is :: (two colons). When designing the template you don’t have to know every Data Field, our editor automatically extracts all the available fields from your data set and provides an easy way to insert them into the template. ``` {     \"documentNumber\": 1,     \"paymentDetails\": {         \"method\": \"Credit Card\",         \"buyerName\": \"John Smith\"     },     \"items\": [         {             \"id\": 1,             \"name\": \"Item one\"         }     ] } ```  ## Rate limiting Our API endpoints use IP-based rate limiting and allow you to make up to 2 requests per second and 60 requests per minute. If you make more requests, you will receive a response with HTTP code 429.  Response headers contain additional values:  | Header   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | X-RateLimit-Limit    | Maximum requests per minute                   | | X-RateLimit-Remaining    | The requests remaining in the current minute               | | Retry-After     | How many seconds you need to wait until you are allowed to make requests |  *  *  *  *  *  # Libraries and SDKs ## Postman Collection We have created a [Postman Collection](https://www.postman.com/pdfgeneratorapi/workspace/pdf-generator-api-public-workspace/overview) so you can easily test all the API endpoints without developing and code.   ## Client Libraries All our Client Libraries are auto-generated using [OpenAPI Generator](https://openapi-generator.tech/) which uses the OpenAPI v3 specification to automatically generate a client library in specific programming language.  * [PHP Client](https://github.com/pdfgeneratorapi/php-client) * [Java Client](https://github.com/pdfgeneratorapi/java-client) * [Ruby Client](https://github.com/pdfgeneratorapi/ruby-client) * [Python Client](https://github.com/pdfgeneratorapi/python-client) * [Javascript Client](https://github.com/pdfgeneratorapi/javascript-client)  We have validated the generated libraries, but let us know if you find any anomalies in the client code.  ## Model Context Protocol (MCP) Server Integrate document generation directly into your AI agents and LLM applications using our official Model Context Protocol (MCP) Server.  The MCP server provides a standardized interface that allows AI assistants (like Claude Desktop and other MCP-compatible clients) to securely interact with the PDF Generator API. With it, your AI applications can automatically fetch workspaces, retrieve templates, merge data, and generate PDF documents on the fly.  [Get PDF Generator API MCP Server](https://github.com/pdfgeneratorapi/mcp-server) *  *  *  *  *   # Authentication The PDF Generator API uses __JSON Web Tokens (JWT)__ to authenticate all API requests. These tokens offer a method to establish secure server-to-server authentication by transferring a compact JSON object with a signed payload of your account’s API Key and Secret. When authenticating to the PDF Generator API, a JWT should be generated uniquely by a __server-side application__ and included as a __Bearer Token__ in the header of each request.   <SecurityDefinitions />  ## Accessing your API Key and Secret You can find your __API Key__ and __API Secret__ from the __Account Settings__ page after you login to PDF Generator API [here](https://pdfgeneratorapi.com/login).  ## Creating a JWT JSON Web Tokens are composed of three sections: a header, a payload (containing a claim set), and a signature. The header and payload are JSON objects, which are serialized to UTF-8 bytes, then encoded using base64url encoding.  The JWT's header, payload, and signature are concatenated with periods (.). As a result, a JWT typically takes the following form: ``` {Base64url encoded header}.{Base64url encoded payload}.{Base64url encoded signature} ```  We recommend and support libraries provided on [jwt.io](https://jwt.io/). While other libraries can create JWT, these recommended libraries are the most robust.  ### Header Property `alg` defines which signing algorithm is being used. PDF Generator API users HS256. Property `typ` defines the type of token and it is always JWT. ``` {   \"alg\": \"HS256\",   \"typ\": \"JWT\" } ```  ### Payload The second part of the token is the payload, which contains the claims  or the pieces of information being passed about the user and any metadata required. It is mandatory to specify the following claims: * issuer (`iss`): Your API key * subject (`sub`): Workspace identifier * expiration time (`exp`): Timestamp (unix epoch time) until the token is valid. It is highly recommended to set the exp timestamp for a short period, i.e. a matter of seconds. This way, if a token is intercepted or shared, the token will only be valid for a short period of time.  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"exp\": 1586112639 } ```  ### Payload for Partners Our partners can send their unique identifier (provided by us) in JWT's partner_id claim. If the `partner_id` value is specified in the JWT, the organization making the request is automatically connected to the partner account. * Partner ID (`partner_id`): Unique identifier provide by PDF Generator API team  ``` {   \"iss\": \"ad54aaff89ffdfeff178bb8a8f359b29fcb20edb56250b9f584aa2cb0162ed4a\",   \"sub\": \"demo.example@actualreports.com\",   \"partner_id\": \"my-partner-identifier\",   \"exp\": 1586112639 } ```  ### Signature To create the signature part you have to take the encoded header, the encoded payload, a secret, the algorithm specified in the header, and sign that. The signature is used to verify the message wasn't changed along the way, and, in the case of tokens signed with a private key, it can also verify that the sender of the JWT is who it says it is. ``` HMACSHA256(     base64UrlEncode(header) + \".\" +     base64UrlEncode(payload),     API_SECRET) ```  ### Putting all together The output is three Base64-URL strings separated by dots. The following shows a JWT that has the previous header and payload encoded, and it is signed with a secret. ``` eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0.SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q  // Base64 encoded header: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 // Base64 encoded payload: eyJpc3MiOiJhZDU0YWFmZjg5ZmZkZmVmZjE3OGJiOGE4ZjM1OWIyOWZjYjIwZWRiNTYyNTBiOWY1ODRhYTJjYjAxNjJlZDRhIiwic3ViIjoiZGVtby5leGFtcGxlQGFjdHVhbHJlcG9ydHMuY29tIn0 // Signature: SxO-H7UYYYsclS8RGWO1qf0z1cB1m73wF9FLl9RCc1Q ```  ## Temporary JWTs You can create a temporary token in [Account Settings](https://pdfgeneratorapi.com/account/organization) page after you login to PDF Generator API. The generated token uses your email address as the subject (`sub`) value and is valid for __15 minutes__. You can also use [jwt.io](https://jwt.io/) to generate test tokens for your API calls. These test tokens should never be used in production applications. *  *  *  *  *  # Error codes  Every error response is a JSON object with a `message` string. Request validation failures (422) also include an `errors` object keyed by the field that failed.  ```json {   \"message\": \"The identifier field is required.\",   \"errors\": {     \"identifier\": [\"The identifier field is required.\"]   } } ```  | Code   | Description                    | |- -- -- -- -|- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -| | 400    | Bad Request                    | | 401    | Unauthorized                   | | 402    | Payment Required               | | 403    | Forbidden                      | | 404    | Not Found                      | | 405    | Method Not Allowed             | | 409    | Conflict                       | | 410    | Gone                           | | 422    | Unprocessable Entity           | | 429    | Too Many Requests              | | 500    | Internal Server Error          | | 503    | Service Unavailable            |  ## 401 Unauthorized | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Authentication failed: JWT Token missing.                                         | | Authentication failed: Malformed JWT Token.                                       | | Authentication failed: Expired JWT Token.                                         | | Authentication failed: Invalid workspace.                                         | | Authentication failed: Invalid organization.                                      | | Authentication failed: This application no longer has access to the workspace.   | | Authentication failed: The sub field is required. (also `iss` and `exp`)          |  ## 402 Payment Required | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Your account is suspended, please upgrade your account or contact support@pdfgeneratorapi.com. |  ## 403 Forbidden | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | You don't have permission to access this content. Please get in touch with your organization administrator to update your access permissions. | | This application was not granted permission for this request.                    | | Deleting own user is not allowed.                                                 | | Deleting organization owner is not allowed.                                       |  ## 404 Not Found | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Entity not found.                                                                 | | Route not found.                                                                  | | Workspace doesn’t have access to read the template.                               |  ## 422 Unprocessable Entity | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Unable to parse JSON, please check formatting.                                    | | Template id should be a numeric value.                                            | | The per page must be at least 1. (with `errors.per_page`)                         |  ## 429 Too Many Requests | Description                                                                       | |- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --| | Per-second rate limit exceeded. Please slow down your requests.                   | | Per-minute rate limit exceeded. Please try again in a minute.                     | | Global per-second rate limit exceeded. Please slow down your requests.            | | Global per-minute rate limit exceeded. Please try again in a minute.              |  *  *  *  *  * 
  *
- * The version of the OpenAPI document: 4.0.31
+ * The version of the OpenAPI document: 4.0.36
  * Contact: support@pdfgeneratorapi.com
  * Generated by: https://github.com/openapitools/openapi-generator.git
  */
@@ -27,14 +27,13 @@ using PDFGeneratorAPI.Client.Client;
 namespace PDFGeneratorAPI.Client.Model
 {
     /// <summary>
-    /// TemplateDefinition
+    /// A template as stored. Its configuration fields are those a new template is sent with.
     /// </summary>
     public partial class TemplateDefinition : IValidatableObject
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="TemplateDefinition" /> class.
         /// </summary>
-        /// <param name="id">Unique identifier</param>
         /// <param name="name">Template name</param>
         /// <param name="tags">A list of tags assigned to a template</param>
         /// <param name="isDraft">Indicates if the template is a draft or published.</param>
@@ -42,10 +41,14 @@ namespace PDFGeneratorAPI.Client.Model
         /// <param name="pages">Defines page or label size, margins and components on page or label</param>
         /// <param name="dataSettings">dataSettings</param>
         /// <param name="editor">editor</param>
+        /// <param name="fontSubsetting">If font-subsetting is applied to document when generated (default to false)</param>
+        /// <param name="barcodeAsImage">Defines if barcodes are rendered as raster images instead of vector graphics. (default to false)</param>
+        /// <param name="id">Unique identifier. &#x60;null&#x60; for a template library preview, which is not a template of the workspace.</param>
+        /// <param name="improvedHtmlSpacing">Measures HTML text the way it is drawn. New templates have it on; one saved before it existed keeps it off, and the layout it was designed with.</param>
+        /// <param name="backgroundPdf">A base64 PDF the pages are drawn on. Set when the template is imported from a PDF.</param>
         [JsonConstructor]
-        public TemplateDefinition(Option<int?> id = default, Option<string?> name = default, Option<List<string>?> tags = default, Option<bool?> isDraft = default, Option<TemplateDefinitionNewLayout?> layout = default, Option<List<TemplateDefinitionPagesInner>?> pages = default, Option<TemplateDefinitionDataSettings?> dataSettings = default, Option<TemplateDefinitionEditor?> editor = default)
+        public TemplateDefinition(Option<string?> name = default, Option<List<string>?> tags = default, Option<bool?> isDraft = default, Option<TemplateDefinitionNewLayout?> layout = default, Option<List<TemplateDefinitionNewPagesInner>?> pages = default, Option<TemplateDefinitionNewDataSettings?> dataSettings = default, Option<TemplateDefinitionNewEditor?> editor = default, Option<bool?> fontSubsetting = default, Option<bool?> barcodeAsImage = default, Option<int?> id = default, Option<bool?> improvedHtmlSpacing = default, Option<string?> backgroundPdf = default)
         {
-            IdOption = id;
             NameOption = name;
             TagsOption = tags;
             IsDraftOption = isDraft;
@@ -53,25 +56,15 @@ namespace PDFGeneratorAPI.Client.Model
             PagesOption = pages;
             DataSettingsOption = dataSettings;
             EditorOption = editor;
+            FontSubsettingOption = fontSubsetting;
+            BarcodeAsImageOption = barcodeAsImage;
+            IdOption = id;
+            ImprovedHtmlSpacingOption = improvedHtmlSpacing;
+            BackgroundPdfOption = backgroundPdf;
             OnCreated();
         }
 
         partial void OnCreated();
-
-        /// <summary>
-        /// Used to track the state of Id
-        /// </summary>
-        [JsonIgnore]
-        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<int?> IdOption { get; private set; }
-
-        /// <summary>
-        /// Unique identifier
-        /// </summary>
-        /// <value>Unique identifier</value>
-        /* <example>19375</example> */
-        [JsonPropertyName("id")]
-        public int? Id { get { return this.IdOption; } set { this.IdOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of Name
@@ -136,40 +129,114 @@ namespace PDFGeneratorAPI.Client.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<List<TemplateDefinitionPagesInner>?> PagesOption { get; private set; }
+        public Option<List<TemplateDefinitionNewPagesInner>?> PagesOption { get; private set; }
 
         /// <summary>
         /// Defines page or label size, margins and components on page or label
         /// </summary>
         /// <value>Defines page or label size, margins and components on page or label</value>
         [JsonPropertyName("pages")]
-        public List<TemplateDefinitionPagesInner>? Pages { get { return this.PagesOption; } set { this.PagesOption = new(value); } }
+        public List<TemplateDefinitionNewPagesInner>? Pages { get { return this.PagesOption; } set { this.PagesOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of DataSettings
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<TemplateDefinitionDataSettings?> DataSettingsOption { get; private set; }
+        public Option<TemplateDefinitionNewDataSettings?> DataSettingsOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets DataSettings
         /// </summary>
         [JsonPropertyName("dataSettings")]
-        public TemplateDefinitionDataSettings? DataSettings { get { return this.DataSettingsOption; } set { this.DataSettingsOption = new(value); } }
+        public TemplateDefinitionNewDataSettings? DataSettings { get { return this.DataSettingsOption; } set { this.DataSettingsOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of Editor
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<TemplateDefinitionEditor?> EditorOption { get; private set; }
+        public Option<TemplateDefinitionNewEditor?> EditorOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Editor
         /// </summary>
         [JsonPropertyName("editor")]
-        public TemplateDefinitionEditor? Editor { get { return this.EditorOption; } set { this.EditorOption = new(value); } }
+        public TemplateDefinitionNewEditor? Editor { get { return this.EditorOption; } set { this.EditorOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of FontSubsetting
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> FontSubsettingOption { get; private set; }
+
+        /// <summary>
+        /// If font-subsetting is applied to document when generated
+        /// </summary>
+        /// <value>If font-subsetting is applied to document when generated</value>
+        /* <example>false</example> */
+        [JsonPropertyName("fontSubsetting")]
+        public bool? FontSubsetting { get { return this.FontSubsettingOption; } set { this.FontSubsettingOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of BarcodeAsImage
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> BarcodeAsImageOption { get; private set; }
+
+        /// <summary>
+        /// Defines if barcodes are rendered as raster images instead of vector graphics.
+        /// </summary>
+        /// <value>Defines if barcodes are rendered as raster images instead of vector graphics.</value>
+        /* <example>false</example> */
+        [JsonPropertyName("barcodeAsImage")]
+        public bool? BarcodeAsImage { get { return this.BarcodeAsImageOption; } set { this.BarcodeAsImageOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of Id
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> IdOption { get; private set; }
+
+        /// <summary>
+        /// Unique identifier. &#x60;null&#x60; for a template library preview, which is not a template of the workspace.
+        /// </summary>
+        /// <value>Unique identifier. &#x60;null&#x60; for a template library preview, which is not a template of the workspace.</value>
+        /* <example>19375</example> */
+        [JsonPropertyName("id")]
+        public int? Id { get { return this.IdOption; } set { this.IdOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of ImprovedHtmlSpacing
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> ImprovedHtmlSpacingOption { get; private set; }
+
+        /// <summary>
+        /// Measures HTML text the way it is drawn. New templates have it on; one saved before it existed keeps it off, and the layout it was designed with.
+        /// </summary>
+        /// <value>Measures HTML text the way it is drawn. New templates have it on; one saved before it existed keeps it off, and the layout it was designed with.</value>
+        /* <example>true</example> */
+        [JsonPropertyName("improvedHtmlSpacing")]
+        public bool? ImprovedHtmlSpacing { get { return this.ImprovedHtmlSpacingOption; } set { this.ImprovedHtmlSpacingOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of BackgroundPdf
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> BackgroundPdfOption { get; private set; }
+
+        /// <summary>
+        /// A base64 PDF the pages are drawn on. Set when the template is imported from a PDF.
+        /// </summary>
+        /// <value>A base64 PDF the pages are drawn on. Set when the template is imported from a PDF.</value>
+        [JsonPropertyName("backgroundPdf")]
+        public string? BackgroundPdf { get { return this.BackgroundPdfOption; } set { this.BackgroundPdfOption = new(value); } }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -179,7 +246,6 @@ namespace PDFGeneratorAPI.Client.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class TemplateDefinition {\n");
-            sb.Append("  Id: ").Append(Id).Append("\n");
             sb.Append("  Name: ").Append(Name).Append("\n");
             sb.Append("  Tags: ").Append(Tags).Append("\n");
             sb.Append("  IsDraft: ").Append(IsDraft).Append("\n");
@@ -187,6 +253,11 @@ namespace PDFGeneratorAPI.Client.Model
             sb.Append("  Pages: ").Append(Pages).Append("\n");
             sb.Append("  DataSettings: ").Append(DataSettings).Append("\n");
             sb.Append("  Editor: ").Append(Editor).Append("\n");
+            sb.Append("  FontSubsetting: ").Append(FontSubsetting).Append("\n");
+            sb.Append("  BarcodeAsImage: ").Append(BarcodeAsImage).Append("\n");
+            sb.Append("  Id: ").Append(Id).Append("\n");
+            sb.Append("  ImprovedHtmlSpacing: ").Append(ImprovedHtmlSpacing).Append("\n");
+            sb.Append("  BackgroundPdf: ").Append(BackgroundPdf).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -198,6 +269,18 @@ namespace PDFGeneratorAPI.Client.Model
         /// <returns>Validation Result</returns>
         IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         {
+            // Name (string) maxLength
+            if (this.Name != null && this.Name.Length > 120)
+            {
+                yield return new ValidationResult("Invalid value for Name, length must be less than 120.", new [] { "Name" });
+            }
+
+            // Name (string) minLength
+            if (this.Name != null && this.Name.Length < 1)
+            {
+                yield return new ValidationResult("Invalid value for Name, length must be greater than 1.", new [] { "Name" });
+            }
+
             yield break;
         }
     }
@@ -224,14 +307,18 @@ namespace PDFGeneratorAPI.Client.Model
 
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
-            Option<int?> id = default;
             Option<string?> name = default;
             Option<List<string>?> tags = default;
             Option<bool?> isDraft = default;
             Option<TemplateDefinitionNewLayout?> layout = default;
-            Option<List<TemplateDefinitionPagesInner>?> pages = default;
-            Option<TemplateDefinitionDataSettings?> dataSettings = default;
-            Option<TemplateDefinitionEditor?> editor = default;
+            Option<List<TemplateDefinitionNewPagesInner>?> pages = default;
+            Option<TemplateDefinitionNewDataSettings?> dataSettings = default;
+            Option<TemplateDefinitionNewEditor?> editor = default;
+            Option<bool?> fontSubsetting = default;
+            Option<bool?> barcodeAsImage = default;
+            Option<int?> id = default;
+            Option<bool?> improvedHtmlSpacing = default;
+            Option<string?> backgroundPdf = default;
 
             while (utf8JsonReader.Read())
             {
@@ -248,9 +335,6 @@ namespace PDFGeneratorAPI.Client.Model
 
                     switch (localVarJsonPropertyName)
                     {
-                        case "id":
-                            id = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
-                            break;
                         case "name":
                             name = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
@@ -264,22 +348,34 @@ namespace PDFGeneratorAPI.Client.Model
                             layout = new Option<TemplateDefinitionNewLayout?>(JsonSerializer.Deserialize<TemplateDefinitionNewLayout>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "pages":
-                            pages = new Option<List<TemplateDefinitionPagesInner>?>(JsonSerializer.Deserialize<List<TemplateDefinitionPagesInner>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            pages = new Option<List<TemplateDefinitionNewPagesInner>?>(JsonSerializer.Deserialize<List<TemplateDefinitionNewPagesInner>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "dataSettings":
-                            dataSettings = new Option<TemplateDefinitionDataSettings?>(JsonSerializer.Deserialize<TemplateDefinitionDataSettings>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            dataSettings = new Option<TemplateDefinitionNewDataSettings?>(JsonSerializer.Deserialize<TemplateDefinitionNewDataSettings>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "editor":
-                            editor = new Option<TemplateDefinitionEditor?>(JsonSerializer.Deserialize<TemplateDefinitionEditor>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            editor = new Option<TemplateDefinitionNewEditor?>(JsonSerializer.Deserialize<TemplateDefinitionNewEditor>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
+                        case "fontSubsetting":
+                            fontSubsetting = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
+                            break;
+                        case "barcodeAsImage":
+                            barcodeAsImage = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
+                            break;
+                        case "id":
+                            id = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "improvedHtmlSpacing":
+                            improvedHtmlSpacing = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
+                            break;
+                        case "backgroundPdf":
+                            backgroundPdf = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         default:
                             break;
                     }
                 }
             }
-
-            if (id.IsSet && id.Value == null)
-                throw new ArgumentNullException(nameof(id), "Property is not nullable for class TemplateDefinition.");
 
             if (name.IsSet && name.Value == null)
                 throw new ArgumentNullException(nameof(name), "Property is not nullable for class TemplateDefinition.");
@@ -302,7 +398,16 @@ namespace PDFGeneratorAPI.Client.Model
             if (editor.IsSet && editor.Value == null)
                 throw new ArgumentNullException(nameof(editor), "Property is not nullable for class TemplateDefinition.");
 
-            return new TemplateDefinition(id, name, tags, isDraft, layout, pages, dataSettings, editor);
+            if (fontSubsetting.IsSet && fontSubsetting.Value == null)
+                throw new ArgumentNullException(nameof(fontSubsetting), "Property is not nullable for class TemplateDefinition.");
+
+            if (barcodeAsImage.IsSet && barcodeAsImage.Value == null)
+                throw new ArgumentNullException(nameof(barcodeAsImage), "Property is not nullable for class TemplateDefinition.");
+
+            if (improvedHtmlSpacing.IsSet && improvedHtmlSpacing.Value == null)
+                throw new ArgumentNullException(nameof(improvedHtmlSpacing), "Property is not nullable for class TemplateDefinition.");
+
+            return new TemplateDefinition(name, tags, isDraft, layout, pages, dataSettings, editor, fontSubsetting, barcodeAsImage, id, improvedHtmlSpacing, backgroundPdf);
         }
 
         /// <summary>
@@ -347,9 +452,6 @@ namespace PDFGeneratorAPI.Client.Model
             if (templateDefinition.EditorOption.IsSet && templateDefinition.Editor == null)
                 throw new ArgumentNullException(nameof(templateDefinition.Editor), "Property is required for class TemplateDefinition.");
 
-            if (templateDefinition.IdOption.IsSet)
-                writer.WriteNumber("id", templateDefinition.IdOption.Value!.Value);
-
             if (templateDefinition.NameOption.IsSet)
                 writer.WriteString("name", templateDefinition.Name);
 
@@ -381,6 +483,26 @@ namespace PDFGeneratorAPI.Client.Model
                 writer.WritePropertyName("editor");
                 JsonSerializer.Serialize(writer, templateDefinition.Editor, jsonSerializerOptions);
             }
+            if (templateDefinition.FontSubsettingOption.IsSet)
+                writer.WriteBoolean("fontSubsetting", templateDefinition.FontSubsettingOption.Value!.Value);
+
+            if (templateDefinition.BarcodeAsImageOption.IsSet)
+                writer.WriteBoolean("barcodeAsImage", templateDefinition.BarcodeAsImageOption.Value!.Value);
+
+            if (templateDefinition.IdOption.IsSet)
+                if (templateDefinition.IdOption.Value != null)
+                    writer.WriteNumber("id", templateDefinition.IdOption.Value!.Value);
+                else
+                    writer.WriteNull("id");
+
+            if (templateDefinition.ImprovedHtmlSpacingOption.IsSet)
+                writer.WriteBoolean("improvedHtmlSpacing", templateDefinition.ImprovedHtmlSpacingOption.Value!.Value);
+
+            if (templateDefinition.BackgroundPdfOption.IsSet)
+                if (templateDefinition.BackgroundPdfOption.Value != null)
+                    writer.WriteString("backgroundPdf", templateDefinition.BackgroundPdf);
+                else
+                    writer.WriteNull("backgroundPdf");
         }
     }
 }

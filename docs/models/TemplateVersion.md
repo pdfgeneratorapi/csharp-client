@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **Checksum** | **string** |  | [optional] 
 **UserId** | **int** |  | [optional] 
 **UserName** | **string** |  | [optional] 
+**UserEmail** | **string** | Identifier of the workspace that created the version | [optional] 
 **IsProduction** | **bool** |  | [optional] 
 **CreatedAt** | **string** |  | [optional] 
 **UpdatedAt** | **string** |  | [optional] 

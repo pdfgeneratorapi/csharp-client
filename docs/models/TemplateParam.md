@@ -1,11 +1,11 @@
 # PDFGeneratorAPI.Client.Model.TemplateParam
-Template id, version, version id and data
+Template id, version id and data
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Id** | [**TemplateParamId**](TemplateParamId.md) |  | [optional] 
+**Id** | [**CreateFacturXEInvoiceRequestTemplateId**](CreateFacturXEInvoiceRequestTemplateId.md) |  | [optional] 
 **VersionId** | **int** | Template version ID | [optional] 
 **Data** | [**TemplateParamData**](TemplateParamData.md) |  | [optional] 
 

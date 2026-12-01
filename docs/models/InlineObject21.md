@@ -4,8 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Response** | **string** | Public URL for form data collection | [optional] 
-**Meta** | [**InlineObject21Meta**](InlineObject21Meta.md) |  | [optional] 
+**Response** | **string** | URL to open the embeddable Form Builder | [optional] 
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 

@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**ContentBase64** | **string** | Base64 image string | 
+**ContentBase64** | **string** | A PNG, JPEG, WebP or AVIF image as a base64 string | 
 **Position** | **WatermarkPosition** |  | [optional] 
 **Rotation** | **int** | Watermark rotation | [optional] [default to 0]
 **Scale** | **decimal** | Watermark image scale | [optional] [default to 1M]
