@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **Output** | **OutputParam** |  | [optional] 
 **Name** | **string** | Generated document name (optional) | [optional] [default to ""]
 **Testing** | **bool** | When set to true the generation is not counted as merge (monthly usage), but a large PREVIEW stamp is added. | [optional] [default to false]
-**MakeAccessible** | **bool** | Enables semantic document tagging. When enabled, a separate Make Accessible action is executed, which consumes additional credits. | [optional] [default to false]
+**MakeAccessible** | **bool** | Enables semantic document tagging. When enabled, a separate Make Accessible action is executed, which consumes additional credits. PDF output only; not applied when &#x60;testing&#x60; is true. | [optional] [default to false]
 **Print** | **bool** | When set to true, the PDF opens the print dialog when it is opened in a viewer. | [optional] [default to false]
 **EmptyLabels** | **int** | Number of label positions to leave empty at the start of the first sheet. Only applies to label templates. | [optional] [default to 0]
 **Attachments** | [**List&lt;AttachmentsParamInner&gt;**](AttachmentsParamInner.md) | Files embedded into the generated PDF as attachments. Only PDF and XML files are accepted. | [optional] 
