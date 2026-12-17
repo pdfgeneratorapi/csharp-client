@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **Output** | **OutputParam** |  | [optional] 
 **Name** | **string** | Generated document name (optional) | [optional] [default to ""]
 **Metadata** | [**MetadataParam**](MetadataParam.md) |  | [optional] 
+**Eseal** | **bool** | Seals the generated PDF with a digital signature (PAdES B-T) that carries a trusted RFC 3161 timestamp and your organization&#39;s name, so anyone can verify that the document has not changed since it was generated. The seal is applied last, after Make Accessible. Available for PDF documents only, and skipped in preview mode (&#x60;testing&#x60;). When enabled, a separate Sign document action is executed, which consumes additional credits. Requires the Simple Electronic Signature feature in your pricing plan, turned on in Document settings. | [optional] [default to false]
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)
 
