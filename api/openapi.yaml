@@ -3454,6 +3454,8 @@ paths:
           $ref: "#/components/responses/error403"
         "404":
           $ref: "#/components/responses/error404"
+        "409":
+          $ref: "#/components/responses/error409"
         "422":
           $ref: "#/components/responses/error422"
         "429":

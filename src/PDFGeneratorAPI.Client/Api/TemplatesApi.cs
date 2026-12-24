@@ -444,7 +444,7 @@ namespace PDFGeneratorAPI.Client.Api
     /// <summary>
     /// The <see cref="IDeleteTemplateApiResponse"/>
     /// </summary>
-    public interface IDeleteTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
+    public interface IDeleteTemplateApiResponse : PDFGeneratorAPI.Client.Client.IApiResponse, IUnauthorized<PDFGeneratorAPI.Client.Model.Error?>, IPaymentRequired<PDFGeneratorAPI.Client.Model.Error?>, IForbidden<PDFGeneratorAPI.Client.Model.Error?>, INotFound<PDFGeneratorAPI.Client.Model.Error?>, IConflict<PDFGeneratorAPI.Client.Model.Error?>, IUnprocessableContent<PDFGeneratorAPI.Client.Model.ValidationError?>, ITooManyRequests<PDFGeneratorAPI.Client.Model.Error?>, IInternalServerError<PDFGeneratorAPI.Client.Model.Error?>
     {
         /// <summary>
         /// Returns true if the response is 204 NoContent
@@ -475,6 +475,12 @@ namespace PDFGeneratorAPI.Client.Api
         /// </summary>
         /// <returns></returns>
         bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
 
         /// <summary>
         /// Returns true if the response is 422 UnprocessableContent
@@ -2580,6 +2586,44 @@ namespace PDFGeneratorAPI.Client.Api
                 } catch (Exception e)
                 {
                     OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public PDFGeneratorAPI.Client.Model.Error? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<PDFGeneratorAPI.Client.Model.Error>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out PDFGeneratorAPI.Client.Model.Error? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
                 }
 
                 return result != null;
